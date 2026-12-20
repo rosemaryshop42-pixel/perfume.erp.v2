@@ -207,6 +207,10 @@
                         <i data-lucide="wallet" class="w-4 h-4 text-amber-600"></i>
                         <span>การเงิน & กำไร</span>
                     </button>
+                    <button onclick="switchTab('bank')" id="tab-bank" class="whitespace-nowrap py-3 px-3 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-1.5 transition-colors rounded-t-lg">
+                        <i data-lucide="landmark" class="w-4 h-4 text-indigo-600"></i>
+                        <span>เงินในบัญชี</span>
+                    </button>
                     <button onclick="switchTab('pos')" id="tab-pos" class="whitespace-nowrap py-3 px-3 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-1.5 transition-colors rounded-t-lg">
                         <i data-lucide="shopping-cart" class="w-4 h-4 text-emerald-600"></i>
                         <span>แพ็ค & ตัดสต็อก</span>
@@ -625,6 +629,49 @@
         <!-- =================================================================== -->
         <!-- TAB 3: PACK & AUTO STOCK DEDUCTION (NO SELLING PRICE)               -->
         <!-- =================================================================== -->
+        <section id="view-bank" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-navy-900">เงินในบัญชี</h2>
+                    <p class="text-xs text-slate-500 font-sarabun">ติดตามยอดเงินในแต่ละบัญชี ดูการเคลื่อนไหว และบันทึกเงินเข้า-ออก</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="openBankTxModal('IN')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">+ เงินเข้า</button>
+                    <button type="button" onclick="openBankTxModal('OUT')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">− เงินออก</button>
+                    <button type="button" onclick="openBankTxModal('TRANSFER')" class="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-sm font-semibold">⇄ โอนระหว่างบัญชี</button>
+                    <button type="button" onclick="openBankAcctModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold">⚙️ จัดการบัญชี</button>
+                </div>
+            </div>
+
+            <div id="bank-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 font-sarabun">
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <h3 class="font-bold text-slate-800 mr-2">การเคลื่อนไหวบัญชี</h3>
+                    <select id="bank-f-acct" onchange="renderBankView()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium"></select>
+                    <select id="bank-f-dir" onchange="renderBankView()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium">
+                        <option value="ALL">เข้า + ออก</option>
+                        <option value="IN">เฉพาะเงินเข้า</option>
+                        <option value="OUT">เฉพาะเงินออก</option>
+                    </select>
+                    <input type="date" id="bank-f-from" onchange="renderBankView()" class="rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs">
+                    <span class="text-xs text-slate-400">ถึง</span>
+                    <input type="date" id="bank-f-to" onchange="renderBankView()" class="rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs">
+                    <button type="button" onclick="bankResetFilter(true)" class="text-xs text-indigo-600 underline">ทั้งหมด</button>
+                    <button type="button" onclick="bankResetFilter(false)" class="text-xs text-indigo-600 underline">เดือนนี้</button>
+                    <input type="search" id="bank-f-q" oninput="renderBankView()" placeholder="ค้นหาหมวด / หมายเหตุ..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs w-44">
+                    <button type="button" onclick="exportBankCsv()" class="ml-auto px-3 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-600 hover:bg-slate-50">⬇️ ส่งออก CSV</button>
+                </div>
+                <div id="bank-summary" class="text-xs text-slate-500 mb-3"></div>
+                <div class="overflow-x-auto max-h-[28rem]">
+                    <table class="w-full text-sm whitespace-nowrap">
+                        <thead><tr class="text-left text-slate-500 border-b"><th class="py-2 pr-3">วันที่</th><th class="pr-3">บัญชี</th><th class="pr-3">หมวด / หมายเหตุ</th><th class="pr-3 text-right">เงินเข้า</th><th class="pr-3 text-right">เงินออก</th><th class="pr-3 text-right">ยอดคงเหลือ</th><th></th></tr></thead>
+                        <tbody id="bank-tx-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
         <section id="view-pos" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
@@ -2960,6 +3007,64 @@ function jsonResponse_(obj) {
         </div>
     </div>
 
+    <!-- Modal: bank transaction -->
+    <div id="banktx-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100 max-h-[90vh] overflow-y-auto font-sarabun">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+                <h3 id="banktx-title" class="text-lg font-semibold text-navy-900">บันทึกรายการ</h3>
+                <button onclick="closeModal('banktx-modal')" class="text-slate-400 hover:text-slate-600 p-1 text-xl leading-none">&times;</button>
+            </div>
+            <input type="hidden" id="banktx-id">
+            <input type="hidden" id="banktx-dir" value="IN">
+            <div id="banktx-tabs" class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl mb-4 text-sm font-semibold">
+                <button type="button" onclick="setBankTxDir('IN')" id="banktx-t-IN" class="py-2 rounded-lg">เงินเข้า</button>
+                <button type="button" onclick="setBankTxDir('OUT')" id="banktx-t-OUT" class="py-2 rounded-lg">เงินออก</button>
+                <button type="button" onclick="setBankTxDir('TRANSFER')" id="banktx-t-TRANSFER" class="py-2 rounded-lg">โอนระหว่างบัญชี</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">วันที่</label>
+                    <input type="date" id="banktx-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div>
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">จำนวนเงิน (บาท)</label>
+                    <input type="number" id="banktx-amount" min="0" step="any" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold text-right" placeholder="0.00"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div><label id="banktx-acct-label" class="block text-xs font-semibold text-slate-600 mb-1">บัญชี</label>
+                    <select id="banktx-acct" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm"></select></div>
+                <div id="banktx-to-wrap" class="hidden"><label class="block text-xs font-semibold text-slate-600 mb-1">ไปยังบัญชี</label>
+                    <select id="banktx-to" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm"></select></div>
+                <div id="banktx-cat-wrap"><label class="block text-xs font-semibold text-slate-600 mb-1">หมวดหมู่</label>
+                    <select id="banktx-cat" onchange="updateBankLinkVisibility()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm"></select></div>
+            </div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุ</label>
+            <input type="text" id="banktx-note" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm mb-3" placeholder="เช่น Shopee โอนรอบ 15 ธ.ค., ค่ากล่อง">
+            <label id="banktx-link-wrap" class="hidden flex items-start gap-2 text-xs text-slate-600 mb-3 rounded-xl bg-amber-50 border border-amber-200 p-2.5 cursor-pointer">
+                <input type="checkbox" id="banktx-link" class="mt-0.5 w-4 h-4 accent-amber-500">
+                <span id="banktx-link-text">บันทึกเข้าบัญชีกำไรของร้านด้วย</span>
+            </label>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeModal('banktx-modal')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">ยกเลิก</button>
+                <button type="button" onclick="saveBankTx()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: manage bank accounts -->
+    <div id="bankacct-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 border border-slate-100 max-h-[90vh] overflow-y-auto font-sarabun">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-lg font-semibold text-navy-900">จัดการบัญชี</h3>
+                <button onclick="closeModal('bankacct-modal')" class="text-slate-400 hover:text-slate-600 p-1 text-xl leading-none">&times;</button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">ยอดเริ่มต้นคือเงินที่มีในบัญชีก่อนเริ่มบันทึกในระบบนี้ ลบบัญชีได้เมื่อไม่มีรายการเคลื่อนไหว</p>
+            <div id="bankacct-list" class="space-y-2 mb-3"></div>
+            <button type="button" onclick="addBankAcctRow()" class="text-sm text-indigo-600 font-semibold">+ เพิ่มบัญชี</button>
+            <div class="flex justify-end gap-2 pt-4">
+                <button type="button" onclick="closeModal('bankacct-modal')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">ยกเลิก</button>
+                <button type="button" onclick="saveBankAccts()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">บันทึก</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Auto-generate BOM recipes -->
     <div id="autobom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 border border-slate-100 max-h-[90vh] overflow-y-auto">
@@ -3141,12 +3246,17 @@ function jsonResponse_(obj) {
                         return rec;
                     });
                     st.ledger = (st.ledger || []).filter(t => (t.type !== 'CAPITAL' || t.ownerCapital));
+                    if (!Array.isArray(st.bankAccounts) || !st.bankAccounts.length) st.bankAccounts = [{ id: 'bk_main', name: 'บัญชีธนาคาร', type: 'BANK', opening: 0 }, { id: 'bk_cash', name: 'เงินสดหน้าร้าน', type: 'CASH', opening: 0 }];
+                    st.bankTx = Array.isArray(st.bankTx) ? st.bankTx : [];
                     return st;
                 }
             } catch (e) {
                 console.error('Error loading state:', e);
             }
-            return JSON.parse(JSON.stringify(defaultData));
+            const fresh = JSON.parse(JSON.stringify(defaultData));
+            fresh.bankAccounts = [{ id: 'bk_main', name: 'บัญชีธนาคาร', type: 'BANK', opening: 0 }, { id: 'bk_cash', name: 'เงินสดหน้าร้าน', type: 'CASH', opening: 0 }];
+            fresh.bankTx = [];
+            return fresh;
         }
 
         function getMaterialList(type) {
@@ -3221,7 +3331,7 @@ function jsonResponse_(obj) {
         // ===================================================================
         function switchTab(tabName) {
             if (tabName === 'weekly') tabName = 'finance'; // แท็บรายได้ถูกรวมเข้ากับการเงิน & กำไรแล้ว
-            const tabs = ['finance', 'pos', 'returns', 'inventory', 'bom', 'fixcost', 'pricing', 'sheets', 'line'];
+            const tabs = ['finance', 'bank', 'pos', 'returns', 'inventory', 'bom', 'fixcost', 'pricing', 'sheets', 'line'];
             tabs.forEach(t => {
                 const viewEl = document.getElementById(`view-${t}`);
                 const tabEl = document.getElementById(`tab-${t}`);
@@ -6567,6 +6677,7 @@ function handlePOSSubmit(e) {
             renderFinanceKPIs();
             renderChannelBreakdown();
             renderFinanceLedger();
+            renderBankView();
             renderWeeklyView();
             renderPOSView();
             renderPackHistory();
@@ -7707,6 +7818,251 @@ syncRevenueProductInputs();
             closeModal('autobom-modal');
             saveState();
             showToast(`สร้างสูตรอัตโนมัติ ${ok.length} สูตรเรียบร้อยแล้ว`, 'success');
+        }
+
+        // ===================================================================
+        // BANK ACCOUNTS: เงินในบัญชี (เงินเข้า-ออก / โอนระหว่างบัญชี)
+        // ===================================================================
+        const BANK_CATS = {
+            IN: ['ขายสินค้า / แพลตฟอร์มโอนเงินเข้า', 'นำเงินลงทุนเพิ่ม', 'รับเงินคืน / เงินมัดจำ', 'อื่นๆ'],
+            OUT: ['ซื้อวัตถุดิบ', 'ค่าใช้จ่ายร้าน', 'ถอนใช้ส่วนตัว', 'ค่าส่ง / บรรจุภัณฑ์', 'อื่นๆ']
+        };
+        const BANK_LINK = { 'IN|นำเงินลงทุนเพิ่ม': 'CAPITAL', 'OUT|ค่าใช้จ่ายร้าน': 'EXPENSE', 'OUT|ถอนใช้ส่วนตัว': 'DRAWING' };
+        const BANK_TYPE_ICON = { BANK: '🏦', EWALLET: '📱', CASH: '💵' };
+
+        function bkId() { return 'bk_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+        function bkAccts() { return appState.bankAccounts || (appState.bankAccounts = []); }
+        function bkTxs() { return appState.bankTx || (appState.bankTx = []); }
+        function bkAcctName(id) { const a = bkAccts().find(x => x.id === id); return a ? a.name : '(บัญชีที่ลบแล้ว)'; }
+        function bkSigned(t) { return t.dir === 'IN' ? (Number(t.amount) || 0) : -(Number(t.amount) || 0); }
+        function bkBalance(accountId, uptoDate) {
+            const a = bkAccts().find(x => x.id === accountId);
+            let b = a ? (Number(a.opening) || 0) : 0;
+            bkTxs().forEach(t => { if (t.accountId === accountId && (!uptoDate || t.date <= uptoDate)) b += bkSigned(t); });
+            return +b.toFixed(2);
+        }
+        function bankResetFilter(all) {
+            const f = document.getElementById('bank-f-from'), t = document.getElementById('bank-f-to');
+            if (all) { f.value = ''; t.value = ''; }
+            else { const d = getTodayStr(); f.value = d.slice(0, 8) + '01'; t.value = d; }
+            renderBankView();
+        }
+
+        function renderBankView() {
+            const body = document.getElementById('bank-tx-body');
+            if (!body) return;
+            const accts = bkAccts(), txs = bkTxs();
+            const fromEl = document.getElementById('bank-f-from'), toEl = document.getElementById('bank-f-to');
+            if (fromEl && !fromEl.dataset.init) { fromEl.dataset.init = '1'; const d = getTodayStr(); fromEl.value = d.slice(0, 8) + '01'; toEl.value = d; }
+            const sel = document.getElementById('bank-f-acct');
+            const prevSel = sel.value || 'ALL';
+            sel.innerHTML = '<option value="ALL">ทุกบัญชี</option>' + accts.map(a => `<option value="${fcEsc(a.id)}">${fcEsc(a.name)}</option>`).join('');
+            sel.value = accts.some(a => a.id === prevSel) ? prevSel : 'ALL';
+            const fAcct = sel.value, fDir = document.getElementById('bank-f-dir').value;
+            const from = fromEl.value || '0000-00-00', to = toEl.value || '9999-99-99';
+            const q = (document.getElementById('bank-f-q').value || '').trim().toLowerCase();
+
+            // cards
+            const today = getTodayStr();
+            let totalBal = 0;
+            const cards = accts.map(a => {
+                const bal = bkBalance(a.id);
+                totalBal += bal;
+                let inn = 0, out = 0;
+                txs.forEach(t => { if (t.accountId === a.id && t.date >= from && t.date <= to) { if (t.dir === 'IN') inn += Number(t.amount) || 0; else out += Number(t.amount) || 0; } });
+                return `<div class="bg-white rounded-2xl border ${fAcct === a.id ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-200'} p-4 shadow-sm cursor-pointer hover:shadow-md" onclick="document.getElementById('bank-f-acct').value='${fcEsc(a.id)}';renderBankView()">
+                    <p class="text-xs font-medium text-slate-500">${BANK_TYPE_ICON[a.type] || '🏦'} ${fcEsc(a.name)}</p>
+                    <p class="text-2xl font-bold mt-1 ${bal < 0 ? 'text-rose-600' : 'text-navy-900'}">${formatSignedMoney(bal)}</p>
+                    <p class="text-[11px] text-slate-400 mt-1">ช่วงที่เลือก: <span class="text-emerald-600">+${formatMoney(inn)}</span> / <span class="text-rose-600">-${formatMoney(out)}</span></p>
+                </div>`;
+            }).join('');
+            document.getElementById('bank-cards').innerHTML = `<div class="rounded-2xl p-4 shadow-sm bg-gradient-to-br from-indigo-600 to-indigo-800 text-white">
+                    <p class="text-xs font-medium text-indigo-100">เงินรวมทุกบัญชี</p>
+                    <p class="text-2xl font-bold mt-1">${formatSignedMoney(totalBal)}</p>
+                    <p class="text-[11px] text-indigo-200 mt-1">${accts.length} บัญชี • ณ ${today}</p>
+                </div>` + cards;
+
+            // rows with running balance (single account)
+            const sorted = txs.slice().sort((a, b) => (a.date + String(a.ts || 0).padStart(15, '0')).localeCompare(b.date + String(b.ts || 0).padStart(15, '0')));
+            const runMap = {};
+            if (fAcct !== 'ALL') {
+                const a = accts.find(x => x.id === fAcct);
+                let run = a ? (Number(a.opening) || 0) : 0;
+                sorted.forEach(t => { if (t.accountId === fAcct) { run += bkSigned(t); runMap[t.id] = +run.toFixed(2); } });
+            }
+            const rows = sorted.filter(t => (fAcct === 'ALL' || t.accountId === fAcct) && (fDir === 'ALL' || t.dir === fDir) && t.date >= from && t.date <= to
+                && (!q || [t.category, t.note, bkAcctName(t.accountId)].join(' ').toLowerCase().includes(q))).reverse();
+            let sumIn = 0, sumOut = 0;
+            rows.forEach(t => { if (t.transferId) return; if (t.dir === 'IN') sumIn += Number(t.amount) || 0; else sumOut += Number(t.amount) || 0; });
+            document.getElementById('bank-summary').textContent = `${rows.length} รายการ • เงินเข้า ${formatMoney(sumIn)} • เงินออก ${formatMoney(sumOut)} • สุทธิ ${formatSignedMoney(sumIn - sumOut)} (ไม่นับการโอนระหว่างบัญชี)${fAcct === 'ALL' ? '' : ' • เลือกบัญชีเดียวจึงแสดงยอดคงเหลือต่อแถว'}`;
+            body.innerHTML = rows.map(t => {
+                const isIn = t.dir === 'IN';
+                return `<tr class="border-b border-slate-100">
+                    <td class="py-2 pr-3">${fcEsc(t.date)}</td>
+                    <td class="pr-3">${fcEsc(bkAcctName(t.accountId))}</td>
+                    <td class="pr-3 whitespace-normal min-w-[10rem]"><span class="font-semibold text-slate-700">${t.transferId ? '⇄ ' : ''}${fcEsc(t.category || '-')}</span>${t.linkedLedgerId ? ' <span class="text-[10px] text-amber-600">• ลงบัญชีกำไรแล้ว</span>' : ''}${t.note ? `<div class="text-[11px] text-slate-400">${fcEsc(t.note)}</div>` : ''}</td>
+                    <td class="pr-3 text-right text-emerald-600 font-semibold">${isIn ? formatMoney(t.amount) : ''}</td>
+                    <td class="pr-3 text-right text-rose-600 font-semibold">${!isIn ? formatMoney(t.amount) : ''}</td>
+                    <td class="pr-3 text-right text-slate-600">${runMap[t.id] !== undefined ? formatSignedMoney(runMap[t.id]) : '-'}</td>
+                    <td class="text-right">${t.transferId ? '' : `<button type="button" title="แก้ไข" onclick="openBankTxModal(null,'${fcEsc(t.id)}')" class="px-1">✏️</button>`}<button type="button" title="ลบ" onclick="deleteBankTx('${fcEsc(t.id)}')" class="px-1">🗑️</button></td>
+                </tr>`;
+            }).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-400">ยังไม่มีรายการในช่วงนี้ กด "+ เงินเข้า" หรือ "− เงินออก" เพื่อเริ่มบันทึก</td></tr>';
+        }
+
+        // ---- transaction modal ----
+        function setBankTxDir(dir) {
+            document.getElementById('banktx-dir').value = dir;
+            const on = { IN: 'bg-emerald-600 text-white', OUT: 'bg-rose-600 text-white', TRANSFER: 'bg-indigo-600 text-white' };
+            ['IN', 'OUT', 'TRANSFER'].forEach(k => { document.getElementById('banktx-t-' + k).className = 'py-2 rounded-lg ' + (k === dir ? on[k] : 'text-slate-600'); });
+            const tr = dir === 'TRANSFER';
+            document.getElementById('banktx-to-wrap').classList.toggle('hidden', !tr);
+            document.getElementById('banktx-cat-wrap').classList.toggle('hidden', tr);
+            document.getElementById('banktx-acct-label').textContent = tr ? 'จากบัญชี' : 'บัญชี';
+            if (!tr) document.getElementById('banktx-cat').innerHTML = BANK_CATS[dir].map(c => `<option>${c}</option>`).join('');
+            updateBankLinkVisibility();
+        }
+        function updateBankLinkVisibility() {
+            const dir = document.getElementById('banktx-dir').value;
+            const cat = document.getElementById('banktx-cat').value;
+            const kind = BANK_LINK[dir + '|' + cat];
+            const w = document.getElementById('banktx-link-wrap');
+            w.classList.toggle('hidden', !kind);
+            const names = { CAPITAL: 'เงินลงทุนเพิ่ม', EXPENSE: 'ค่าใช้จ่ายร้าน (หักกำไรสุทธิ)', DRAWING: 'ถอนใช้ส่วนตัว' };
+            if (kind) document.getElementById('banktx-link-text').textContent = `บันทึกเป็น "${names[kind]}" ในหน้าการเงิน & กำไรด้วย (ติ๊กเมื่อยังไม่เคยบันทึกที่นั่น กันซ้ำ)`;
+        }
+        function openBankTxModal(dir, editId) {
+            const accts = bkAccts();
+            if (!accts.length) { showToast('เพิ่มบัญชีก่อน', 'warning'); openBankAcctModal(); return; }
+            const opts = accts.map(a => `<option value="${fcEsc(a.id)}">${fcEsc(a.name)}</option>`).join('');
+            document.getElementById('banktx-acct').innerHTML = opts;
+            document.getElementById('banktx-to').innerHTML = opts;
+            if (accts.length > 1) document.getElementById('banktx-to').selectedIndex = 1;
+            const t = editId ? bkTxs().find(x => x.id === editId) : null;
+            document.getElementById('banktx-id').value = t ? t.id : '';
+            document.getElementById('banktx-title').textContent = t ? 'แก้ไขรายการ' : 'บันทึกรายการเงินเข้า-ออก';
+            document.getElementById('banktx-tabs').classList.toggle('hidden', !!t);
+            setBankTxDir(t ? t.dir : dir);
+            const f = document.getElementById('bank-f-acct').value;
+            document.getElementById('banktx-acct').value = t ? t.accountId : (f && f !== 'ALL' ? f : accts[0].id);
+            document.getElementById('banktx-date').value = t ? t.date : getTodayStr();
+            document.getElementById('banktx-amount').value = t ? t.amount : '';
+            document.getElementById('banktx-note').value = t ? (t.note || '') : '';
+            if (t) {
+                const sel = document.getElementById('banktx-cat');
+                if (![...sel.options].some(o => o.value === t.category)) sel.insertAdjacentHTML('beforeend', `<option>${fcEsc(t.category || 'อื่นๆ')}</option>`);
+                sel.value = t.category || 'อื่นๆ';
+            }
+            updateBankLinkVisibility();
+            document.getElementById('banktx-link').checked = !!(t && t.linkedLedgerId);
+            openModal('banktx-modal');
+            setTimeout(() => document.getElementById('banktx-amount').focus(), 100);
+        }
+        function saveBankTx() {
+            const dir = document.getElementById('banktx-dir').value;
+            const editId = document.getElementById('banktx-id').value;
+            const amount = +(parseFloat(document.getElementById('banktx-amount').value) || 0).toFixed(2);
+            const date = document.getElementById('banktx-date').value || getTodayStr();
+            const acct = document.getElementById('banktx-acct').value;
+            const note = document.getElementById('banktx-note').value.trim();
+            if (amount <= 0) { showToast('กรุณาใส่จำนวนเงินมากกว่า 0', 'error'); return; }
+            const now = Date.now();
+
+            if (dir === 'TRANSFER') {
+                const to = document.getElementById('banktx-to').value;
+                if (acct === to) { showToast('ต้องเลือกบัญชีต้นทางและปลายทางคนละบัญชี', 'error'); return; }
+                const tid = bkId();
+                bkTxs().push(
+                    { id: bkId(), date, ts: now, accountId: acct, dir: 'OUT', amount, category: 'โอนไปบัญชี ' + bkAcctName(to), note, transferId: tid },
+                    { id: bkId(), date, ts: now + 1, accountId: to, dir: 'IN', amount, category: 'รับโอนจากบัญชี ' + bkAcctName(acct), note, transferId: tid }
+                );
+                saveState();
+                closeModal('banktx-modal');
+                showToast(`โอน ${formatMoney(amount)} จาก ${bkAcctName(acct)} ไป ${bkAcctName(to)} แล้ว`, 'success');
+                return;
+            }
+
+            const category = document.getElementById('banktx-cat').value;
+            const kind = BANK_LINK[dir + '|' + category];
+            const wantLink = !!kind && document.getElementById('banktx-link').checked;
+            let tx = editId ? bkTxs().find(x => x.id === editId) : null;
+            if (tx && tx.linkedLedgerId) {
+                appState.ledger = appState.ledger.filter(l => l.id !== tx.linkedLedgerId);
+                tx.linkedLedgerId = null;
+            }
+            if (!tx) { tx = { id: bkId(), ts: now }; bkTxs().push(tx); }
+            Object.assign(tx, { date, accountId: acct, dir, amount, category, note });
+            if (wantLink) {
+                const titles = { CAPITAL: 'นำเงินส่วนตัวมาลงทุนเพิ่ม', DRAWING: 'ถอนเงินใช้ส่วนตัว (เจ้าของร้าน)', EXPENSE: 'ค่าใช้จ่ายดำเนินงานร้าน' };
+                const lid = generateTxCode();
+                appState.ledger.unshift({
+                    id: lid, date, timestamp: new Date().toISOString(), type: kind, channel: 'GENERAL',
+                    title: titles[kind], details: note, amount, cogs: 0, profit: kind === 'EXPENSE' ? -amount : 0,
+                    note: note, deletable: true, ownerCapital: kind === 'CAPITAL' ? true : undefined, source: 'BANK'
+                });
+                tx.linkedLedgerId = lid;
+            }
+            saveState();
+            closeModal('banktx-modal');
+            showToast(`${editId ? 'แก้ไข' : 'บันทึก'}${dir === 'IN' ? 'เงินเข้า' : 'เงินออก'} ${formatMoney(amount)} แล้ว`, 'success');
+        }
+        function deleteBankTx(id) {
+            const t = bkTxs().find(x => x.id === id);
+            if (!t) return;
+            const legs = t.transferId ? bkTxs().filter(x => x.transferId === t.transferId) : [t];
+            showConfirm('ลบรายการ', `ต้องการลบ${t.transferId ? 'การโอนนี้ (ทั้งสองฝั่ง)' : 'รายการนี้'} ${formatMoney(t.amount)} ใช่หรือไม่?${t.linkedLedgerId ? ' รายการที่ลงบัญชีกำไรไว้จะถูกลบด้วย' : ''}`, () => {
+                const ids = new Set(legs.map(x => x.id));
+                legs.forEach(x => { if (x.linkedLedgerId) appState.ledger = appState.ledger.filter(l => l.id !== x.linkedLedgerId); });
+                appState.bankTx = bkTxs().filter(x => !ids.has(x.id));
+                saveState();
+                showToast('ลบรายการแล้ว', 'warning');
+            });
+        }
+
+        // ---- manage accounts ----
+        function bankAcctRowHtml(a) {
+            return `<div class="bk-row grid grid-cols-12 gap-2 items-center" data-id="${fcEsc(a.id)}">
+                <select class="bk-type col-span-3 px-2 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                    ${['BANK', 'EWALLET', 'CASH'].map(k => `<option value="${k}" ${a.type === k ? 'selected' : ''}>${BANK_TYPE_ICON[k]} ${{ BANK: 'ธนาคาร', EWALLET: 'อีวอลเล็ต', CASH: 'เงินสด' }[k]}</option>`).join('')}
+                </select>
+                <input class="bk-name col-span-5 px-3 py-2 rounded-xl border border-slate-200 text-sm" value="${fcEsc(a.name)}" placeholder="ชื่อบัญชี">
+                <input type="number" step="any" class="bk-open col-span-3 px-2 py-2 rounded-xl border border-slate-200 text-sm text-right" value="${Number(a.opening) || 0}" title="ยอดเริ่มต้น">
+                <button type="button" onclick="this.closest('.bk-row').remove()" class="col-span-1 text-rose-500" title="ลบ">🗑️</button>
+            </div>`;
+        }
+        function openBankAcctModal() {
+            document.getElementById('bankacct-list').innerHTML = bkAccts().map(bankAcctRowHtml).join('');
+            openModal('bankacct-modal');
+        }
+        function addBankAcctRow() {
+            document.getElementById('bankacct-list').insertAdjacentHTML('beforeend', bankAcctRowHtml({ id: bkId(), name: '', type: 'BANK', opening: 0 }));
+        }
+        function saveBankAccts() {
+            const rows = [...document.querySelectorAll('#bankacct-list .bk-row')];
+            const next = rows.map(r => ({
+                id: r.dataset.id, name: r.querySelector('.bk-name').value.trim(),
+                type: r.querySelector('.bk-type').value, opening: +(parseFloat(r.querySelector('.bk-open').value) || 0).toFixed(2)
+            })).filter(a => a.name);
+            if (!next.length) { showToast('ต้องมีอย่างน้อย 1 บัญชี', 'error'); return; }
+            const keep = new Set(next.map(a => a.id));
+            const blocked = bkAccts().filter(a => !keep.has(a.id) && bkTxs().some(t => t.accountId === a.id));
+            if (blocked.length) { showToast(`ลบบัญชี "${blocked[0].name}" ไม่ได้ เพราะมีรายการเคลื่อนไหวอยู่ (ลบรายการก่อน)`, 'error'); return; }
+            appState.bankAccounts = next;
+            saveState();
+            closeModal('bankacct-modal');
+            showToast('บันทึกบัญชีเรียบร้อยแล้ว', 'success');
+        }
+
+        function exportBankCsv() {
+            const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+            const sorted = bkTxs().slice().sort((a, b) => (a.date + a.ts).localeCompare(b.date + b.ts));
+            const lines = ['วันที่,บัญชี,ประเภท,หมวดหมู่,หมายเหตุ,เงินเข้า,เงินออก'];
+            sorted.forEach(t => lines.push([t.date, bkAcctName(t.accountId), t.transferId ? 'โอน' : (t.dir === 'IN' ? 'เงินเข้า' : 'เงินออก'), t.category, t.note, t.dir === 'IN' ? t.amount : '', t.dir === 'OUT' ? t.amount : ''].map(q).join(',')));
+            const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'bank_movements_' + getTodayStr() + '.csv';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         }
 
         // Initialize App
