@@ -399,6 +399,7 @@
 <h3 class="font-bold text-slate-800">รายได้และกำไรต่อ 1 ออเดอร์</h3>
 <p class="text-xs text-slate-500 mb-3">กดที่แถวเพื่อดูรายละเอียด/แก้เลขออเดอร์ • กำไร = ยอดขาย − ต้นทุน (ยังไม่หักค่าธรรมเนียมแพลตฟอร์มที่ไม่ได้รวมในต้นทุนคงที่) แสดง 100 ออเดอร์ล่าสุด</p>
 <div class="flex flex-wrap items-center gap-2 mb-3">
+<button type="button" onclick="openManualOrderModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">+ เพิ่มออเดอร์</button>
 <select id="order-channel-filter" onchange="renderOrderProfit()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none">
 <option value="ALL">ทุกช่องทาง</option>
                                 <option value="SHOPEE">Shopee</option>
@@ -1075,6 +1076,9 @@
                         <button type="button" onclick="fillLineCommand('ลงทุน 5000 เติมเงินทุน')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-medium transition-colors">
                             ลงทุน 5000
                         </button>
+                        <button type="button" onclick="fillLineCommand('เงินเข้า 500 ธนาคาร ขายของ')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium transition-colors">เงินเข้า 500 ธนาคาร</button>
+                        <button type="button" onclick="fillLineCommand('โอน 300 ธนาคาร เงินสด')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-medium transition-colors">โอน 300 ธนาคาร เงินสด</button>
+                        <button type="button" onclick="fillLineCommand('ยอดบัญชี')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium transition-colors">ยอดบัญชี</button>
                         <button type="button" onclick="fillLineCommand('สต็อก')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-medium transition-colors">
                             สต็อก
                         </button>
@@ -1137,6 +1141,14 @@
                                 <p class="font-bold text-indigo-900">5. บันทึกรายได้ / ค่าใช้จ่าย / ถอนใช้ส่วนตัว</p>
                                 <p class="text-slate-600 mt-1">• <span class="text-navy-900 font-medium">รายได้ shopee 1500</span> / <span class="text-navy-900 font-medium">รายรับ tiktok 2400</span></p>
                                 <p class="text-slate-600">• <span class="text-navy-900 font-medium">จ่าย ค่ากล่อง 300</span> / <span class="text-navy-900 font-medium">ถอน 1000</span> / <span class="text-navy-900 font-medium">ลงทุน 5000</span></p>
+                            </div>
+
+                            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
+                                <p class="font-bold text-indigo-900">7. เงินในบัญชี (เงินเข้า-ออก / โอน)</p>
+                                <p class="text-slate-600">• <span class="text-navy-900 font-medium">เงินเข้า 500 ธนาคาร ขายของ</span> / <span class="text-navy-900 font-medium">เงินออก 120 เงินสด ค่ากล่อง</span></p>
+                                <p class="text-slate-600">• <span class="text-navy-900 font-medium">โอน 300 ธนาคาร เงินสด</span> (จากบัญชีแรกไปบัญชีหลัง)</p>
+                                <p class="text-slate-600">• <span class="text-navy-900 font-medium">ยอดบัญชี</span> / <span class="text-navy-900 font-medium">รายการบัญชี ธนาคาร</span> / <span class="text-navy-900 font-medium">ยกเลิก BK-xxxxxx</span></p>
+                                <p class="text-[11px] text-slate-400">พิมพ์ชื่อบัญชีบางส่วนได้ ถ้าไม่ระบุจะใช้บัญชีแรก • ต้องกดส่งข้อมูลขึ้น Sheets 1 ครั้งเพื่อซิงก์รายชื่อบัญชี</p>
                             </div>
 
                             <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
@@ -1495,6 +1507,8 @@ var CHANNEL_LABELS_ = { SHOPEE: 'Shopee', LAZADA: 'Lazada', TIKTOK: 'TikTok', LI
 
 var BOM_HEADER_ = ['id', 'name', 'essenceId', 'essenceMl', 'bottleId', 'bottleQty', 'extraItems', 'fixedCost', 'sellingPrice'];
 var INV_HEADER_ = ['category', 'id', 'name', 'stock', 'costPerUnit', 'maxRef', 'unit', 'minAlert'];
+var BANK_ACCT_HEADER_ = ['id', 'name', 'type', 'opening'];
+var BANK_TX_HEADER_ = ['id', 'date', 'ts', 'accountId', 'dir', 'amount', 'category', 'note', 'transferId', 'linkedLedgerId', 'source'];
 var TX_HEADER_ = ['id', 'date', 'timestamp', 'type', 'channel', 'title', 'details', 'amount', 'cogs', 'profit', 'note', 'weekStart', 'stockPayload', 'source', 'billNo'];
 
 // ---------------------------------------------------------------------
@@ -1563,7 +1577,7 @@ function doPost(e) {
 // Sheets helpers
 // ---------------------------------------------------------------------
 function ensureSheets_(ss) {
-  var names = ['BOM_Products', 'Inventory', 'Transactions', 'Finance'];
+  var names = ['BOM_Products', 'Inventory', 'Transactions', 'Finance', 'BankAccounts', 'BankTx'];
   names.forEach(function (name) {
     if (!ss.getSheetByName(name)) {
       var sh = ss.insertSheet(name);
@@ -1571,6 +1585,8 @@ function ensureSheets_(ss) {
       else if (name === 'Inventory') sh.appendRow(INV_HEADER_);
       else if (name === 'Transactions') sh.appendRow(TX_HEADER_);
       else if (name === 'Finance') sh.appendRow(['metric', 'value', 'updatedAt']);
+      else if (name === 'BankAccounts') sh.appendRow(BANK_ACCT_HEADER_);
+      else if (name === 'BankTx') sh.appendRow(BANK_TX_HEADER_);
     }
   });
 }
@@ -1584,6 +1600,10 @@ function txToRow_(t) {
     t.source || '',
     t.billNo || ''
   ];
+}
+
+function bankTxToRow_(t) {
+  return [t.id, t.date, t.ts || 0, t.accountId, t.dir, t.amount || 0, t.category || '', t.note || '', t.transferId || '', t.linkedLedgerId || '', t.source || ''];
 }
 
 function invToRow_(cat, item) {
@@ -1617,6 +1637,17 @@ function writeAllState_(ss, state) {
   (state.ledger || []).forEach(function (t) {
     txSh.appendRow(txToRow_(t));
   });
+
+  if (Array.isArray(state.bankAccounts)) {
+    var baSh = ss.getSheetByName('BankAccounts');
+    baSh.clearContents();
+    baSh.appendRow(BANK_ACCT_HEADER_);
+    state.bankAccounts.forEach(function (a) { baSh.appendRow([a.id, a.name, a.type || 'BANK', Number(a.opening) || 0]); });
+    var btSh = ss.getSheetByName('BankTx');
+    btSh.clearContents();
+    btSh.appendRow(BANK_TX_HEADER_);
+    (state.bankTx || []).forEach(function (t) { btSh.appendRow(bankTxToRow_(t)); });
+  }
 }
 
 function dateStr_(v) {
@@ -1703,7 +1734,25 @@ function readAllState_(ss) {
     ledger.push(tx);
   }
 
-  return { recipes: recipes, essences: essences, bottles: bottles, extras: extras, ledger: ledger };
+  var bankAccounts = [], bankTx = [];
+  var baSheet = ss.getSheetByName('BankAccounts'), btSheet = ss.getSheetByName('BankTx');
+  if (baSheet) {
+    var baRows = baSheet.getDataRange().getValues();
+    for (var b1 = 1; b1 &lt; baRows.length; b1++) {
+      if (!baRows[b1][0]) continue;
+      bankAccounts.push({ id: String(baRows[b1][0]), name: String(baRows[b1][1]), type: String(baRows[b1][2] || 'BANK'), opening: Number(baRows[b1][3]) || 0 });
+    }
+  }
+  if (btSheet) {
+    var btRows = btSheet.getDataRange().getValues();
+    for (var b2 = 1; b2 &lt; btRows.length; b2++) {
+      var br = btRows[b2];
+      if (!br[0]) continue;
+      bankTx.push({ id: String(br[0]), date: dateStr_(br[1]), ts: Number(br[2]) || 0, accountId: String(br[3]), dir: String(br[4]), amount: Number(br[5]) || 0, category: String(br[6] || ''), note: String(br[7] || ''), transferId: String(br[8] || ''), linkedLedgerId: String(br[9] || ''), source: String(br[10] || '') });
+    }
+  }
+
+  return { recipes: recipes, essences: essences, bottles: bottles, extras: extras, ledger: ledger, bankAccounts: bankAccounts, bankTx: bankTx };
 }
 
 // ---------------------------------------------------------------------
@@ -1734,6 +1783,17 @@ function processLineCommandInSheet_(ss, text) {
         }
       }
     });
+  }
+  if (res.bankTxs &amp;&amp; res.bankTxs.length) {
+    var btAdd = ss.getSheetByName('BankTx');
+    res.bankTxs.forEach(function (t) { btAdd.appendRow(bankTxToRow_(t)); });
+  }
+  if (res.deleteBankIds &amp;&amp; res.deleteBankIds.length) {
+    var btDel = ss.getSheetByName('BankTx');
+    var btDelRows = btDel.getDataRange().getValues();
+    for (var bd = btDelRows.length - 1; bd &gt;= 1; bd--) {
+      if (res.deleteBankIds.indexOf(String(btDelRows[bd][0])) !== -1) btDel.deleteRow(bd + 1);
+    }
   }
   if (res.deleteTxId) {
     var txSh = ss.getSheetByName('Transactions');
@@ -1873,7 +1933,8 @@ function helpText_() {
     '3) แพ็ค/ขาย (ระบุบิล &amp; รายได้ต่อขวดได้):\n• แพ็ค มิดไนท์ 30ml 2 ขวด shopee บิล SHP001 ขวดละ 290บาท\n• หลายรายการ (1 บรรทัด = 1 รายการ):\nส่ง\nHer 120ml 3\nมิดไนท์ 30ml 2\n' +
     '4) ตีกลับ/คืน/ยกเลิก:\n• ตีกลับ มิดไนท์ 30ml 1 shopee\n• คืนบิล SHP001 หรือ คืนบิล TX-1234\n• ยกเลิก TX-1234\n' +
     '5) การเงิน:\n• รายได้ shopee 1500\n• จ่าย ค่ากล่อง 300\n• ลงทุน 5000\n• ถอน 1000\n' +
-    '6) เช็คข้อมูล: สต็อก • สรุป • สูตร • บิลล่าสุด';
+    '6) เช็คข้อมูล: สต็อก • สรุป • สูตร • บิลล่าสุด\n' +
+    '7) เงินในบัญชี:\n• เงินเข้า 500 ธนาคาร ขายของ\n• เงินออก 120 เงินสด ค่ากล่อง\n• โอน 300 ธนาคาร เงินสด\n• ยอดบัญชี • รายการบัญชี • ยกเลิก BK-xxxxxx';
 }
 
 function extractChannel_(text) {
@@ -2067,6 +2128,173 @@ function splitPackBatch_(raw) {
   return items;
 }
 
+// ===== เงินในบัญชี: คำสั่ง LINE (ใช้ร่วมกันระหว่างเว็บและ Apps Script) =====
+var BANK_ALIASES_ = {
+  BANK: ['ธนาคาร', 'แบงค์', 'แบงก์', 'bank', 'กสิกร', 'kbank', 'scb', 'ไทยพาณิชย์', 'กรุงเทพ', 'กรุงไทย'],
+  CASH: ['เงินสด', 'cash', 'หน้าร้าน'],
+  EWALLET: ['wallet', 'วอลเล็ต', 'shopeepay', 'truemoney', 'ทรูมันนี่']
+};
+function bankNorm_(s) { return String(s || '').toLowerCase().replace(/[\s\(\)\[\]\-_\.,:]+/g, ''); }
+function bankMoney_(n) { return Number(n || 0).toFixed(2).replace(/\.00$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' บาท'; }
+function bankBalance_(state, id) {
+  var a = (state.bankAccounts || []).filter(function (x) { return x.id === id; })[0];
+  var b = a ? (Number(a.opening) || 0) : 0;
+  (state.bankTx || []).forEach(function (t) { if (t.accountId === id) b += (t.dir === 'IN' ? 1 : -1) * (Number(t.amount) || 0); });
+  return Math.round(b * 100) / 100;
+}
+function bankNewId_(state) {
+  var n = Math.floor(Date.now() / 1000);
+  var ids = {};
+  (state.bankTx || []).forEach(function (t) { ids[String(t.id)] = 1; });
+  while (ids['BK-' + n.toString(36).toUpperCase()]) n++;
+  return 'BK-' + n.toString(36).toUpperCase();
+}
+function bankMatchToken_(accts, tk) {
+  var nk = bankNorm_(tk);
+  if (nk.length &lt; 2) return [];
+  var hits = accts.filter(function (a) { return bankNorm_(a.name).indexOf(nk) !== -1; });
+  if (!hits.length) {
+    Object.keys(BANK_ALIASES_).forEach(function (type) {
+      var ok = BANK_ALIASES_[type].some(function (al) { return bankNorm_(al) === nk; });
+      if (ok) hits = hits.concat(accts.filter(function (a) { return a.type === type; }));
+    });
+  }
+  return hits;
+}
+function bankCategory_(dir, note) {
+  var n = String(note || '');
+  if (dir === 'IN') {
+    if (/ลงทุน/.test(n)) return 'นำเงินลงทุนเพิ่ม';
+    if (/ขาย|shopee|lazada|tiktok|ช้อปปี้|ลาซาด้า|ติ๊กต็อก|แพลตฟอร์ม/i.test(n)) return 'ขายสินค้า / แพลตฟอร์มโอนเงินเข้า';
+    if (/คืน|มัดจำ/.test(n)) return 'รับเงินคืน / เงินมัดจำ';
+    return 'อื่นๆ';
+  }
+  if (/ซื้อ|วัตถุดิบ|หัวน้ำหอม|ขวด/.test(n)) return 'ซื้อวัตถุดิบ';
+  if (/ถอน|ส่วนตัว/.test(n)) return 'ถอนใช้ส่วนตัว';
+  if (/ส่ง|กล่อง|แพ็ค|ถุง|บับเบิ้ล/.test(n)) return 'ค่าส่ง / บรรจุภัณฑ์';
+  if (/ค่า/.test(n)) return 'ค่าใช้จ่ายร้าน';
+  return 'อื่นๆ';
+}
+function bankAcctList_(state) {
+  return (state.bankAccounts || []).map(function (a) { return a.name; }).join(', ');
+}
+function bankLineCommand_(state, raw, today) {
+  var isBal = /^(ยอดบัญชี|เงินในบัญชี|บัญชี|ยอดเงินในบัญชี)$/.test(raw);
+  var movM = raw.match(/^(รายการบัญชี|เคลื่อนไหวบัญชี|การเคลื่อนไหวบัญชี)\s*(.*)$/);
+  var ioM = raw.match(/^(เงินเข้า|เงินออก)\s+(.+)$/);
+  var trM = raw.match(/^โอน\s+(.+)$/);
+  var cxM = raw.match(/^(ยกเลิก|ลบรายการ)\s*#?(BK-[A-Za-z0-9]+)/i);
+  if (!isBal &amp;&amp; !movM &amp;&amp; !ioM &amp;&amp; !trM &amp;&amp; !cxM) return null;
+
+  var accts = state.bankAccounts || [];
+  var txs = state.bankTx || (state.bankTx = []);
+  var res = { ok: false, reply: '', newTxs: [], deleteIds: [] };
+  if (!accts.length) {
+    res.reply = '❌ ยังไม่มีบัญชีในระบบ กรุณาเปิดเว็บแล้วกด "ส่งข้อมูลขึ้น Google Sheets" 1 ครั้ง เพื่อซิงก์รายชื่อบัญชีก่อน';
+    return res;
+  }
+
+  if (isBal) {
+    var total = 0;
+    var lines = ['🏦 เงินในบัญชี ณ ' + today];
+    accts.forEach(function (a) {
+      var b = bankBalance_(state, a.id);
+      total += b;
+      lines.push('• ' + a.name + ': ' + bankMoney_(b));
+    });
+    lines.push('รวมทุกบัญชี: ' + bankMoney_(total));
+    res.ok = true; res.reply = lines.join('\n');
+    return res;
+  }
+
+  if (movM) {
+    var pick = null;
+    String(movM[2] || '').split(/\s+/).filter(Boolean).forEach(function (tk) {
+      if (pick) return;
+      var h = bankMatchToken_(accts, tk);
+      if (h.length) pick = h[0];
+    });
+    var list = txs.filter(function (t) { return !pick || t.accountId === pick.id; })
+      .sort(function (a, b) { return (String(b.date) + String(b.ts || 0)).localeCompare(String(a.date) + String(a.ts || 0)); })
+      .slice(0, 10);
+    if (!list.length) { res.ok = true; res.reply = 'ยังไม่มีรายการเคลื่อนไหว' + (pick ? 'ของบัญชี ' + pick.name : ''); return res; }
+    var ml = ['🧾 เคลื่อนไหวบัญชีล่าสุด' + (pick ? ' (' + pick.name + ')' : '')];
+    list.forEach(function (t) {
+      var acc = (accts.filter(function (a) { return a.id === t.accountId; })[0] || {}).name || '-';
+      var code = /^BK-/.test(String(t.id)) ? t.id + ' ' : '';
+      ml.push('• ' + code + t.date + ' ' + (t.dir === 'IN' ? '+' : '-') + bankMoney_(t.amount) + ' | ' + acc + ' | ' + (t.note || t.category || ''));
+    });
+    if (pick) ml.push('คงเหลือ: ' + bankMoney_(bankBalance_(state, pick.id)));
+    res.ok = true; res.reply = ml.join('\n');
+    return res;
+  }
+
+  if (cxM) {
+    var code = cxM[2].toUpperCase();
+    var target = txs.filter(function (t) { return String(t.id).toUpperCase() === code; })[0];
+    if (!target) { res.reply = '❌ ไม่พบรายการบัญชีรหัส ' + code; return res; }
+    var legs = target.transferId ? txs.filter(function (t) { return t.transferId === target.transferId; }) : [target];
+    legs.forEach(function (t) { res.deleteIds.push(t.id); });
+    state.bankTx = txs.filter(function (t) { return res.deleteIds.indexOf(t.id) === -1; });
+    res.ok = true;
+    res.reply = '🗑️ ยกเลิกรายการบัญชี ' + code + (target.transferId ? ' (การโอน ทั้งสองฝั่ง)' : '') + ' ' + bankMoney_(target.amount) + ' สำเร็จ';
+    return res;
+  }
+
+  var body = (ioM ? ioM[2] : trM[1]);
+  var amtM = body.match(/(\d[\d,]*(?:\.\d+)?)/);
+  if (!amtM) { res.reply = '❌ ไม่พบจำนวนเงิน เช่น "เงินเข้า 500 ธนาคาร ขายของ" หรือ "โอน 300 ธนาคาร เงินสด"'; return res; }
+  var amount = Math.round(parseFloat(amtM[1].replace(/,/g, '')) * 100) / 100;
+  if (!amount || amount &lt;= 0) { res.reply = '❌ จำนวนเงินต้องมากกว่า 0'; return res; }
+  var tokens = body.replace(amtM[0], ' ').replace(/(บาท|฿)/g, ' ').split(/\s+/).filter(Boolean);
+  var now = Date.now();
+
+  if (ioM) {
+    var dir = ioM[1] === 'เงินเข้า' ? 'IN' : 'OUT';
+    var acct = null, usedIdx = -1, ambiguous = null;
+    for (var i = 0; i &lt; tokens.length &amp;&amp; !acct &amp;&amp; !ambiguous; i++) {
+      var h = bankMatchToken_(accts, tokens[i]);
+      if (h.length === 1) { acct = h[0]; usedIdx = i; }
+      else if (h.length &gt; 1) ambiguous = h;
+    }
+    if (ambiguous) { res.reply = '❌ ชื่อบัญชีกำกวม พบหลายบัญชี: ' + ambiguous.map(function (a) { return a.name; }).join(', ') + '\nกรุณาพิมพ์ชื่อบัญชีให้ชัดขึ้น'; return res; }
+    if (!acct) acct = accts[0];
+    var note = tokens.filter(function (t, idx) { return idx !== usedIdx; }).join(' ');
+    var tx = { id: bankNewId_(state), date: today, ts: now, accountId: acct.id, dir: dir, amount: amount, category: bankCategory_(dir, note), note: note, transferId: '', linkedLedgerId: '', source: 'LINE' };
+    txs.push(tx);
+    res.newTxs.push(tx);
+    res.ok = true;
+    res.reply = (dir === 'IN' ? '💰 บันทึกเงินเข้า +' : '💸 บันทึกเงินออก -') + bankMoney_(amount) + ' สำเร็จ\n• บัญชี: ' + acct.name + (usedIdx === -1 ? ' (ไม่ได้ระบุบัญชี ใช้บัญชีแรก)' : '') +
+      '\n• คงเหลือ: ' + bankMoney_(bankBalance_(state, acct.id)) + '\n• หมวด: ' + tx.category + (note ? '\n• หมายเหตุ: ' + note : '') +
+      '\n• รหัส ' + tx.id + ' (ยกเลิก: ยกเลิก ' + tx.id + ')\nหมายเหตุ: รายการนี้ไม่เข้าหน้ากำไร ถ้าเป็นค่าใช้จ่าย/ถอน/ลงทุน ให้ส่งคำสั่ง จ่าย / ถอน / ลงทุน แยกด้วย';
+    return res;
+  }
+
+  // โอนระหว่างบัญชี
+  var found = [], rest = [];
+  tokens.forEach(function (tk) {
+    if (/^(ไป|ไปที่|ไปยัง|-&gt;|→|=&gt;|to|จาก)$/i.test(tk)) return;
+    var hh = bankMatchToken_(accts, tk);
+    if (found.length &lt; 2 &amp;&amp; hh.length === 1 &amp;&amp; (!found.length || found[0].id !== hh[0].id)) found.push(hh[0]);
+    else rest.push(tk);
+  });
+  if (found.length &lt; 2) {
+    res.reply = '❌ ระบุบัญชีต้นทางและปลายทางไม่ครบ ตัวอย่าง: โอน 300 ธนาคาร เงินสด\nบัญชีที่มี: ' + bankAcctList_(state);
+    return res;
+  }
+  var tnote = rest.join(' ');
+  var tid = 'TR-' + now.toString(36).toUpperCase();
+  var out = { id: bankNewId_(state), date: today, ts: now, accountId: found[0].id, dir: 'OUT', amount: amount, category: 'โอนไปบัญชี ' + found[1].name, note: tnote, transferId: tid, linkedLedgerId: '', source: 'LINE' };
+  txs.push(out);
+  var inn = { id: bankNewId_(state), date: today, ts: now + 1, accountId: found[1].id, dir: 'IN', amount: amount, category: 'รับโอนจากบัญชี ' + found[0].name, note: tnote, transferId: tid, linkedLedgerId: '', source: 'LINE' };
+  txs.push(inn);
+  res.newTxs.push(out, inn);
+  res.ok = true;
+  res.reply = '⇄ โอน ' + bankMoney_(amount) + ' สำเร็จ\n• จาก ' + found[0].name + ' (เหลือ ' + bankMoney_(bankBalance_(state, found[0].id)) + ')\n• ไป ' + found[1].name + ' (เหลือ ' + bankMoney_(bankBalance_(state, found[1].id)) + ')' +
+    (tnote ? '\n• หมายเหตุ: ' + tnote : '') + '\n• รหัส ' + out.id + ' (ยกเลิก: ยกเลิก ' + out.id + ')';
+  return res;
+}
+
 function runLineCommand_(state, text, today) {
   var raw = String(text || '').trim();
   var items = splitPackBatch_(raw);
@@ -2105,6 +2333,23 @@ function runSingleLineCommand_(state, text, today) {
 if (/^(ออเดอร์|order)\s*(วันนี้|สัปดาห์(นี้)?|เดือน(นี้)?)?$/i.test(raw)) return { reply: ordersText_(state.ledger, raw, today) };
 
   if (/^(ช่วย|คำสั่ง|help|\?)$/i.test(raw)) return { reply: helpText_() };
+
+  var bkRes = bankLineCommand_(state, raw, today);
+  if (bkRes) {
+    var bkOut = { reply: bkRes.reply };
+    if (bkRes.newTxs.length) bkOut.bankTxs = bkRes.newTxs;
+    if (bkRes.deleteIds.length) {
+      bkOut.deleteBankIds = bkRes.deleteIds;
+      bkOut.tx = {
+        id: newTxId_(state), date: today, timestamp: new Date().toISOString(),
+        type: 'CANCEL', channel: 'GENERAL', title: 'ยกเลิกรายการบัญชี: ' + bkRes.deleteIds[0],
+        details: '', amount: 0, cogs: 0, profit: 0, note: 'ยกเลิกผ่าน LINE',
+        weekStart: '', source: 'LINE', billNo: '',
+        stockPayload: { cancelledBankIds: bkRes.deleteIds }
+      };
+    }
+    return bkOut;
+  }
   if (/^(สต็อก|สต๊อก|stock|เช็คสต็อก|คลัง)$/i.test(raw)) return { reply: stockSummary_(state) };
   if (/^(สรุป|การเงิน|กำไร|ยอดเงิน|summary)$/i.test(raw)) return { reply: financeSummary_(state) };
 
@@ -3004,6 +3249,39 @@ function jsonResponse_(obj) {
                     <button type="submit" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-medium shadow-md">บันทึกสูตรน้ำหอม</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal: manual order -->
+    <div id="manualorder-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-slate-100 max-h-[90vh] overflow-y-auto font-sarabun">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-lg font-semibold text-navy-900">เพิ่มออเดอร์เอง</h3>
+                <button onclick="closeModal('manualorder-modal')" class="text-slate-400 hover:text-slate-600 p-1 text-xl leading-none">&times;</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-3">
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">เลขออเดอร์</label>
+                    <input type="text" id="mo-no" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" placeholder="เช่น SP-21/12/69 (ว่าง = ออกให้)"></div>
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">วันที่</label>
+                    <input type="date" id="mo-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></div>
+            </div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ช่องทาง</label>
+            <select id="mo-channel" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm mb-3"></select>
+            <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-slate-600">รายการสินค้า</label>
+                <button type="button" onclick="addManualOrderRow()" class="text-xs text-indigo-600 font-semibold">+ เพิ่มสินค้า</button>
+            </div>
+            <div id="mo-rows" class="space-y-2 mb-3"></div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุ</label>
+            <input type="text" id="mo-note" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm mb-3" placeholder="ไม่บังคับ">
+            <label class="flex items-start gap-2 text-xs text-slate-600 mb-4 cursor-pointer">
+                <input type="checkbox" id="mo-deduct" checked class="mt-0.5 w-4 h-4 accent-emerald-600">
+                <span>ตัดสต็อกวัตถุดิบตามสูตร (ไม่ติ๊ก = เป็นออเดอร์ย้อนหลังที่เคยตัดสต็อกไปแล้ว บันทึกเฉพาะยอดขายและต้นทุน)</span>
+            </label>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('manualorder-modal')" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">ยกเลิก</button>
+                <button type="button" onclick="saveManualOrder()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">บันทึกออเดอร์</button>
+            </div>
         </div>
     </div>
 
@@ -4065,7 +4343,8 @@ let qty = 1;
                 `3) <b>แพ็ค/ขาย (ระบุบิล &amp; รายได้ต่อขวดได้):</b>\n• แพ็ค มิดไนท์ 30ml 2 ขวด shopee บิล SHP001 ขวดละ 290บาท\n• หลายรายการ (1 บรรทัด = 1 รายการ):\nส่ง\nHer 120ml 3\nมิดไนท์ 30ml 2\n` +
                 `4) <b>ตีกลับ/คืน/ยกเลิก:</b>\n• ตีกลับ มิดไนท์ 30ml 1 shopee\n• คืนบิล SHP001 หรือ คืนบิล TX-1234\n• ยกเลิก TX-1234\n` +
                 `5) <b>การเงิน:</b>\n• รายได้ shopee 1500\n• จ่าย ค่ากล่อง 300\n• ลงทุน 5000 (นำเงินส่วนตัวมาลงทุนเพิ่ม)\n• ถอน 1000\n` +
-                `6) <b>เช็คข้อมูล:</b> สต็อก • สรุป • สูตร • บิลล่าสุด`;
+                `6) <b>เช็คข้อมูล:</b> สต็อก • สรุป • สูตร • บิลล่าสุด\n` +
+                `7) <b>เงินในบัญชี:</b>\n• เงินเข้า 500 ธนาคาร ขายของ\n• เงินออก 120 เงินสด ค่ากล่อง\n• โอน 300 ธนาคาร เงินสด\n• ยอดบัญชี • รายการบัญชี • ยกเลิก BK-xxxxxx`;
         }
 
         function getLineStockText() {
@@ -4207,6 +4486,174 @@ function splitPackBatch(raw) {
     lines.slice(1).forEach(l => items.push(PACK_BATCH_VERB_RE.test(l) ? l : verb + ' ' + l));
     return items;
 }
+
+// ===== เงินในบัญชี: คำสั่ง LINE (ใช้ร่วมกันระหว่างเว็บและ Apps Script) =====
+var BANK_ALIASES_ = {
+  BANK: ['ธนาคาร', 'แบงค์', 'แบงก์', 'bank', 'กสิกร', 'kbank', 'scb', 'ไทยพาณิชย์', 'กรุงเทพ', 'กรุงไทย'],
+  CASH: ['เงินสด', 'cash', 'หน้าร้าน'],
+  EWALLET: ['wallet', 'วอลเล็ต', 'shopeepay', 'truemoney', 'ทรูมันนี่']
+};
+function bankNorm_(s) { return String(s || '').toLowerCase().replace(/[\s\(\)\[\]\-_\.,:]+/g, ''); }
+function bankMoney_(n) { return Number(n || 0).toFixed(2).replace(/\.00$/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' บาท'; }
+function bankBalance_(state, id) {
+  var a = (state.bankAccounts || []).filter(function (x) { return x.id === id; })[0];
+  var b = a ? (Number(a.opening) || 0) : 0;
+  (state.bankTx || []).forEach(function (t) { if (t.accountId === id) b += (t.dir === 'IN' ? 1 : -1) * (Number(t.amount) || 0); });
+  return Math.round(b * 100) / 100;
+}
+function bankNewId_(state) {
+  var n = Math.floor(Date.now() / 1000);
+  var ids = {};
+  (state.bankTx || []).forEach(function (t) { ids[String(t.id)] = 1; });
+  while (ids['BK-' + n.toString(36).toUpperCase()]) n++;
+  return 'BK-' + n.toString(36).toUpperCase();
+}
+function bankMatchToken_(accts, tk) {
+  var nk = bankNorm_(tk);
+  if (nk.length < 2) return [];
+  var hits = accts.filter(function (a) { return bankNorm_(a.name).indexOf(nk) !== -1; });
+  if (!hits.length) {
+    Object.keys(BANK_ALIASES_).forEach(function (type) {
+      var ok = BANK_ALIASES_[type].some(function (al) { return bankNorm_(al) === nk; });
+      if (ok) hits = hits.concat(accts.filter(function (a) { return a.type === type; }));
+    });
+  }
+  return hits;
+}
+function bankCategory_(dir, note) {
+  var n = String(note || '');
+  if (dir === 'IN') {
+    if (/ลงทุน/.test(n)) return 'นำเงินลงทุนเพิ่ม';
+    if (/ขาย|shopee|lazada|tiktok|ช้อปปี้|ลาซาด้า|ติ๊กต็อก|แพลตฟอร์ม/i.test(n)) return 'ขายสินค้า / แพลตฟอร์มโอนเงินเข้า';
+    if (/คืน|มัดจำ/.test(n)) return 'รับเงินคืน / เงินมัดจำ';
+    return 'อื่นๆ';
+  }
+  if (/ซื้อ|วัตถุดิบ|หัวน้ำหอม|ขวด/.test(n)) return 'ซื้อวัตถุดิบ';
+  if (/ถอน|ส่วนตัว/.test(n)) return 'ถอนใช้ส่วนตัว';
+  if (/ส่ง|กล่อง|แพ็ค|ถุง|บับเบิ้ล/.test(n)) return 'ค่าส่ง / บรรจุภัณฑ์';
+  if (/ค่า/.test(n)) return 'ค่าใช้จ่ายร้าน';
+  return 'อื่นๆ';
+}
+function bankAcctList_(state) {
+  return (state.bankAccounts || []).map(function (a) { return a.name; }).join(', ');
+}
+function bankLineCommand_(state, raw, today) {
+  var isBal = /^(ยอดบัญชี|เงินในบัญชี|บัญชี|ยอดเงินในบัญชี)$/.test(raw);
+  var movM = raw.match(/^(รายการบัญชี|เคลื่อนไหวบัญชี|การเคลื่อนไหวบัญชี)\s*(.*)$/);
+  var ioM = raw.match(/^(เงินเข้า|เงินออก)\s+(.+)$/);
+  var trM = raw.match(/^โอน\s+(.+)$/);
+  var cxM = raw.match(/^(ยกเลิก|ลบรายการ)\s*#?(BK-[A-Za-z0-9]+)/i);
+  if (!isBal && !movM && !ioM && !trM && !cxM) return null;
+
+  var accts = state.bankAccounts || [];
+  var txs = state.bankTx || (state.bankTx = []);
+  var res = { ok: false, reply: '', newTxs: [], deleteIds: [] };
+  if (!accts.length) {
+    res.reply = '❌ ยังไม่มีบัญชีในระบบ กรุณาเปิดเว็บแล้วกด "ส่งข้อมูลขึ้น Google Sheets" 1 ครั้ง เพื่อซิงก์รายชื่อบัญชีก่อน';
+    return res;
+  }
+
+  if (isBal) {
+    var total = 0;
+    var lines = ['🏦 เงินในบัญชี ณ ' + today];
+    accts.forEach(function (a) {
+      var b = bankBalance_(state, a.id);
+      total += b;
+      lines.push('• ' + a.name + ': ' + bankMoney_(b));
+    });
+    lines.push('รวมทุกบัญชี: ' + bankMoney_(total));
+    res.ok = true; res.reply = lines.join('\n');
+    return res;
+  }
+
+  if (movM) {
+    var pick = null;
+    String(movM[2] || '').split(/\s+/).filter(Boolean).forEach(function (tk) {
+      if (pick) return;
+      var h = bankMatchToken_(accts, tk);
+      if (h.length) pick = h[0];
+    });
+    var list = txs.filter(function (t) { return !pick || t.accountId === pick.id; })
+      .sort(function (a, b) { return (String(b.date) + String(b.ts || 0)).localeCompare(String(a.date) + String(a.ts || 0)); })
+      .slice(0, 10);
+    if (!list.length) { res.ok = true; res.reply = 'ยังไม่มีรายการเคลื่อนไหว' + (pick ? 'ของบัญชี ' + pick.name : ''); return res; }
+    var ml = ['🧾 เคลื่อนไหวบัญชีล่าสุด' + (pick ? ' (' + pick.name + ')' : '')];
+    list.forEach(function (t) {
+      var acc = (accts.filter(function (a) { return a.id === t.accountId; })[0] || {}).name || '-';
+      var code = /^BK-/.test(String(t.id)) ? t.id + ' ' : '';
+      ml.push('• ' + code + t.date + ' ' + (t.dir === 'IN' ? '+' : '-') + bankMoney_(t.amount) + ' | ' + acc + ' | ' + (t.note || t.category || ''));
+    });
+    if (pick) ml.push('คงเหลือ: ' + bankMoney_(bankBalance_(state, pick.id)));
+    res.ok = true; res.reply = ml.join('\n');
+    return res;
+  }
+
+  if (cxM) {
+    var code = cxM[2].toUpperCase();
+    var target = txs.filter(function (t) { return String(t.id).toUpperCase() === code; })[0];
+    if (!target) { res.reply = '❌ ไม่พบรายการบัญชีรหัส ' + code; return res; }
+    var legs = target.transferId ? txs.filter(function (t) { return t.transferId === target.transferId; }) : [target];
+    legs.forEach(function (t) { res.deleteIds.push(t.id); });
+    state.bankTx = txs.filter(function (t) { return res.deleteIds.indexOf(t.id) === -1; });
+    res.ok = true;
+    res.reply = '🗑️ ยกเลิกรายการบัญชี ' + code + (target.transferId ? ' (การโอน ทั้งสองฝั่ง)' : '') + ' ' + bankMoney_(target.amount) + ' สำเร็จ';
+    return res;
+  }
+
+  var body = (ioM ? ioM[2] : trM[1]);
+  var amtM = body.match(/(\d[\d,]*(?:\.\d+)?)/);
+  if (!amtM) { res.reply = '❌ ไม่พบจำนวนเงิน เช่น "เงินเข้า 500 ธนาคาร ขายของ" หรือ "โอน 300 ธนาคาร เงินสด"'; return res; }
+  var amount = Math.round(parseFloat(amtM[1].replace(/,/g, '')) * 100) / 100;
+  if (!amount || amount <= 0) { res.reply = '❌ จำนวนเงินต้องมากกว่า 0'; return res; }
+  var tokens = body.replace(amtM[0], ' ').replace(/(บาท|฿)/g, ' ').split(/\s+/).filter(Boolean);
+  var now = Date.now();
+
+  if (ioM) {
+    var dir = ioM[1] === 'เงินเข้า' ? 'IN' : 'OUT';
+    var acct = null, usedIdx = -1, ambiguous = null;
+    for (var i = 0; i < tokens.length && !acct && !ambiguous; i++) {
+      var h = bankMatchToken_(accts, tokens[i]);
+      if (h.length === 1) { acct = h[0]; usedIdx = i; }
+      else if (h.length > 1) ambiguous = h;
+    }
+    if (ambiguous) { res.reply = '❌ ชื่อบัญชีกำกวม พบหลายบัญชี: ' + ambiguous.map(function (a) { return a.name; }).join(', ') + '\nกรุณาพิมพ์ชื่อบัญชีให้ชัดขึ้น'; return res; }
+    if (!acct) acct = accts[0];
+    var note = tokens.filter(function (t, idx) { return idx !== usedIdx; }).join(' ');
+    var tx = { id: bankNewId_(state), date: today, ts: now, accountId: acct.id, dir: dir, amount: amount, category: bankCategory_(dir, note), note: note, transferId: '', linkedLedgerId: '', source: 'LINE' };
+    txs.push(tx);
+    res.newTxs.push(tx);
+    res.ok = true;
+    res.reply = (dir === 'IN' ? '💰 บันทึกเงินเข้า +' : '💸 บันทึกเงินออก -') + bankMoney_(amount) + ' สำเร็จ\n• บัญชี: ' + acct.name + (usedIdx === -1 ? ' (ไม่ได้ระบุบัญชี ใช้บัญชีแรก)' : '') +
+      '\n• คงเหลือ: ' + bankMoney_(bankBalance_(state, acct.id)) + '\n• หมวด: ' + tx.category + (note ? '\n• หมายเหตุ: ' + note : '') +
+      '\n• รหัส ' + tx.id + ' (ยกเลิก: ยกเลิก ' + tx.id + ')\nหมายเหตุ: รายการนี้ไม่เข้าหน้ากำไร ถ้าเป็นค่าใช้จ่าย/ถอน/ลงทุน ให้ส่งคำสั่ง จ่าย / ถอน / ลงทุน แยกด้วย';
+    return res;
+  }
+
+  // โอนระหว่างบัญชี
+  var found = [], rest = [];
+  tokens.forEach(function (tk) {
+    if (/^(ไป|ไปที่|ไปยัง|->|→|=>|to|จาก)$/i.test(tk)) return;
+    var hh = bankMatchToken_(accts, tk);
+    if (found.length < 2 && hh.length === 1 && (!found.length || found[0].id !== hh[0].id)) found.push(hh[0]);
+    else rest.push(tk);
+  });
+  if (found.length < 2) {
+    res.reply = '❌ ระบุบัญชีต้นทางและปลายทางไม่ครบ ตัวอย่าง: โอน 300 ธนาคาร เงินสด\nบัญชีที่มี: ' + bankAcctList_(state);
+    return res;
+  }
+  var tnote = rest.join(' ');
+  var tid = 'TR-' + now.toString(36).toUpperCase();
+  var out = { id: bankNewId_(state), date: today, ts: now, accountId: found[0].id, dir: 'OUT', amount: amount, category: 'โอนไปบัญชี ' + found[1].name, note: tnote, transferId: tid, linkedLedgerId: '', source: 'LINE' };
+  txs.push(out);
+  var inn = { id: bankNewId_(state), date: today, ts: now + 1, accountId: found[1].id, dir: 'IN', amount: amount, category: 'รับโอนจากบัญชี ' + found[0].name, note: tnote, transferId: tid, linkedLedgerId: '', source: 'LINE' };
+  txs.push(inn);
+  res.newTxs.push(out, inn);
+  res.ok = true;
+  res.reply = '⇄ โอน ' + bankMoney_(amount) + ' สำเร็จ\n• จาก ' + found[0].name + ' (เหลือ ' + bankMoney_(bankBalance_(state, found[0].id)) + ')\n• ไป ' + found[1].name + ' (เหลือ ' + bankMoney_(bankBalance_(state, found[1].id)) + ')' +
+    (tnote ? '\n• หมายเหตุ: ' + tnote : '') + '\n• รหัส ' + out.id + ' (ยกเลิก: ยกเลิก ' + out.id + ')';
+  return res;
+}
+
 function runWebLineCommand(rawText) {
     const raw = String(rawText || '').trim();
     const items = splitPackBatch(raw);
@@ -4228,6 +4675,11 @@ function runWebLineCommand(rawText) {
 function runSingleWebLineCommand(rawText) {
             const raw = String(rawText || '').trim();
             if (!raw) return { ok: false, reply: getLineHelpText() };
+            const bkRes = bankLineCommand_(appState, raw, getTodayStr());
+            if (bkRes) {
+                if (bkRes.newTxs.length || bkRes.deleteIds.length) saveState();
+                return { ok: bkRes.ok, reply: bkRes.reply };
+            }
 if (/^(ออเดอร์|order)\s*(วันนี้|สัปดาห์(นี้)?|เดือน(นี้)?)?$/i.test(raw)) return { ok: true, reply: ordersText_(appState.ledger, raw, getTodayStr()) };
 
             // 1) Queries & Help
@@ -4939,7 +5391,7 @@ const entries = Object.keys(CHANNELS)
         let posRevenueTouched = false;
 
         function getPOSCartLines() {
-            return posCart.map(c => ({ recipe: appState.recipes.find(r => r.id === c.recipeId), qty: parseInt(c.qty) || 0 }))
+            return posCart.map(c => ({ recipe: appState.recipes.find(r => r.id === c.recipeId), qty: parseInt(c.qty) || 0, note: String(c.note || '').trim() }))
                 .filter(l => l.recipe && l.qty > 0);
         }
         function posAutoRevenue() {
@@ -4980,6 +5432,28 @@ const entries = Object.keys(CHANNELS)
             c.qty = next;
             posActive = i;
             posRefresh();
+        }
+        function posAddMoreSearch(q) {
+            const list = document.getElementById('pos-add-more-list');
+            if (!list) return;
+            const rs = appState.recipes.filter(r => nameMatchesQuery(r.name, q)).slice(0, 30);
+            list.innerHTML = rs.map(r => {
+                const n = (posCart.find(c => c.recipeId === r.id) || {}).qty || 0;
+                return `<button type="button" onmousedown="event.preventDefault()" onclick="posAddMoreChoose('${fcEsc(r.id)}')" class="w-full text-left px-3 py-2 text-sm hover:bg-emerald-50 flex justify-between gap-2"><span>${fcEsc(r.name)}</span><span class="text-[11px] text-slate-400">${n ? 'ในบิล ' + n + ' ขวด' : ''}</span></button>`;
+            }).join('') || '<div class="px-3 py-3 text-xs text-slate-400">ไม่พบสินค้าที่ค้นหา</div>';
+            list.classList.remove('hidden');
+        }
+        function posAddMoreChoose(id) {
+            posAddRecipe(id);
+            const inp = document.getElementById('pos-add-more');
+            if (inp) { inp.value = ''; inp.focus(); posAddMoreSearch(''); }
+        }
+        document.addEventListener('click', (e) => {
+            const list = document.getElementById('pos-add-more-list');
+            if (list && !list.classList.contains('hidden') && e.target.id !== 'pos-add-more' && !list.contains(e.target)) list.classList.add('hidden');
+        });
+        function posCartNote(i, v) {
+            if (posCart[i]) posCart[i].note = v;
         }
         function posCartSet(i, v) {
             const c = posCart[i];
@@ -5043,7 +5517,8 @@ const entries = Object.keys(CHANNELS)
                     ${posCart.map((c, i) => {
                         const r = appState.recipes.find(x => x.id === c.recipeId);
                         return `
-                        <div class="flex items-center gap-2 px-3 py-2.5 ${i ? 'border-t border-slate-100' : ''} ${i === posActive ? 'bg-emerald-50/70' : ''}">
+                        <div class="${i ? 'border-t border-slate-100' : ''} ${i === posActive ? 'bg-emerald-50/70' : ''}">
+                        <div class="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
                             <button type="button" onclick="posSetActive(${i})" class="flex-1 min-w-0 text-left">
                                 <div class="text-sm font-semibold text-slate-800 truncate">${fcEsc(r ? r.name : '')}</div>
                                 <div class="text-[11px] text-slate-500" id="pos-line-sub-${i}">${posLineSubText(c)}</div>
@@ -5054,8 +5529,18 @@ const entries = Object.keys(CHANNELS)
                                 <button type="button" onclick="posCartAdjust(${i}, 1)" aria-label="เพิ่ม" class="w-9 h-9 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-lg font-bold text-slate-700 leading-none">+</button>
                             </div>
                             <button type="button" onclick="posCartRemove(${i})" aria-label="ลบรายการ" class="w-8 h-8 shrink-0 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">✕</button>
+                        </div>
+                        <div class="px-3 pb-2.5">
+                            <input type="text" value="${fcEsc(c.note || '')}" oninput="posCartNote(${i}, this.value)" placeholder="📝 โน้ตรายการนี้ เช่น ฝาสีทอง, ขอกล่องของขวัญ" maxlength="120" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs outline-none focus:border-emerald-500 focus:bg-white">
+                        </div>
                         </div>`;
                     }).join('')}
+                    <div class="px-3 py-2.5 border-t border-slate-100 bg-white">
+                        <div class="relative">
+                            <input type="search" id="pos-add-more" oninput="posAddMoreSearch(this.value)" onfocus="posAddMoreSearch(this.value)" placeholder="➕ เพิ่มสินค้า/ขวดอื่นในบิลนี้ (พิมพ์ค้นหา)" class="w-full px-3 py-2 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/40 text-sm outline-none focus:border-emerald-500 focus:bg-white">
+                            <div id="pos-add-more-list" class="hidden absolute z-20 left-0 right-0 bottom-full mb-1 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg"></div>
+                        </div>
+                    </div>
                     <div id="pos-cart-total" class="flex items-center justify-between gap-2 px-3 py-2 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-500">${posCartTotalsHTML()}</div>
                 </div>`;
         }
@@ -5228,7 +5713,7 @@ const backup = JSON.stringify(keys.map(k => appState[k] || []));
 let cogs = 0, revenue = 0;
 for (const it of items) {
 const res = it.recipe && it.qty > 0
-? executeSaleOrPack(it.recipe, it.qty, channel, date, note, 'POS', billNo, it.revenue)
+? executeSaleOrPack(it.recipe, it.qty, channel, date, [note, it.note].filter(Boolean).join(' • '), 'POS', billNo, it.revenue)
 : { ok: false, error: 'กรุณากรอกจำนวนขวดให้ครบทุกรายการ' };
 if (!res.ok) {
 JSON.parse(backup).forEach((v, i) => { appState[keys[i]] = v; });
@@ -5259,7 +5744,7 @@ function handlePOSSubmit(e) {
                 revs[revs.length - 1] = +(totalRev - revs.slice(0, -1).reduce((s, v) => s + v, 0)).toFixed(2);
             } else revs = lines.map((_, i) => i === 0 ? totalRev : 0);
 
-            const items = lines.map((l, i) => ({ recipe: l.recipe, qty: l.qty, revenue: Math.max(0, revs[i]) }));
+            const items = lines.map((l, i) => ({ recipe: l.recipe, qty: l.qty, revenue: Math.max(0, revs[i]), note: l.note }));
             // หลายรายการต้องมีเลขบิลเดียวกัน เพื่อรวมเป็น 1 ออเดอร์
             const orderNo = billNo || (items.length > 1 ? 'B-' + Date.now().toString(36).toUpperCase() : '');
             posNoStock = !document.getElementById('pos-deduct').checked;
@@ -5867,7 +6352,9 @@ function handlePOSSubmit(e) {
                             bottles: appState.bottles,
                             extras: appState.extras || [],
                             recipes: appState.recipes,
-                            ledger: appState.ledger
+                            ledger: appState.ledger,
+                            bankAccounts: appState.bankAccounts || [],
+                            bankTx: appState.bankTx || []
                         }
                     })
                 });
@@ -5904,6 +6391,10 @@ function handlePOSSubmit(e) {
                     }
                     if (Array.isArray(json.data.ledger) && json.data.ledger.length > 0) {
                         appState.ledger = json.data.ledger.map(t => t.type === 'CAPITAL' ? Object.assign({}, t, { ownerCapital: true }) : t);
+                    }
+                    if (Array.isArray(json.data.bankAccounts) && json.data.bankAccounts.length) {
+                        appState.bankAccounts = json.data.bankAccounts;
+                        appState.bankTx = Array.isArray(json.data.bankTx) ? json.data.bankTx : [];
                     }
                     saveState(false);
                     setGASLog('ดึงข้อมูลจาก Google Sheets สำเร็จและอัปเดตหน้าจอแล้ว');
@@ -5944,6 +6435,17 @@ function handlePOSSubmit(e) {
                         }
                     });
                 });
+
+                // เงินในบัญชีที่บันทึกผ่าน LINE
+                if (Array.isArray(json.data.bankTx)) {
+                    const bSeen = new Set(appState.lineSeenBank || []);
+                    const bHave = new Set(bkTxs().map(t => t.id));
+                    const aIds = new Set(bkAccts().map(a => a.id));
+                    json.data.bankTx.filter(t => t.source === 'LINE' && !bHave.has(t.id) && !bSeen.has(t.id) && aIds.has(t.accountId)).forEach(t => {
+                        bkTxs().push(Object.assign({}, t)); bSeen.add(t.id); changed = true;
+                    });
+                    appState.lineSeenBank = Array.from(bSeen).slice(-500);
+                }
 
                 const seen = new Set(appState.lineSeen || []);
                 const have = new Set(appState.ledger.map(t => t.id));
@@ -5997,6 +6499,9 @@ function handlePOSSubmit(e) {
                             if (item.stock > (item.maxRef || 0)) item.maxRef = item.stock;
                         }
                         appState.ledger.unshift(Object.assign({}, t, { deletable: true }));
+                    } else if (t.type === 'CANCEL' && p && Array.isArray(p.cancelledBankIds)) {
+                        const delIds = new Set(p.cancelledBankIds);
+                        appState.bankTx = bkTxs().filter(x => !delIds.has(x.id));
                     } else if (t.type === 'CANCEL' && p && p.cancelledId) {
                         const target = appState.ledger.find(x => x.id === p.cancelledId);
                         if (target) {
@@ -8063,6 +8568,64 @@ syncRevenueProductInputs();
             a.download = 'bank_movements_' + getTodayStr() + '.csv';
             a.click();
             setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        // ---- เพิ่มออเดอร์เอง (จากตารางออเดอร์) ----
+        function manualOrderRowHtml() {
+            const opts = appState.recipes.map(r => `<option value="${fcEsc(r.id)}" data-price="${getRecipeSellingPrice(r) || 0}">${fcEsc(r.name)}</option>`).join('');
+            return `<div class="mo-row grid grid-cols-12 gap-2 items-center">
+                <select class="mo-recipe col-span-6 px-2 py-2 rounded-xl border border-slate-200 bg-white text-sm" onchange="moAutoPrice(this.closest('.mo-row'))">${opts}</select>
+                <input type="number" min="1" step="1" value="1" class="mo-qty col-span-2 px-2 py-2 rounded-xl border border-slate-200 text-sm text-center" oninput="moAutoPrice(this.closest('.mo-row'))" title="จำนวนขวด">
+                <input type="number" min="0" step="any" class="mo-rev col-span-3 px-2 py-2 rounded-xl border border-slate-200 text-sm text-right" placeholder="ยอดขาย" title="ยอดขายรายการนี้ (บาท)" oninput="this.dataset.touched='1'">
+                <button type="button" onclick="const w=document.getElementById('mo-rows'); if (w.children.length>1) this.closest('.mo-row').remove();" class="col-span-1 text-slate-400 hover:text-rose-600">✕</button>
+            </div>`;
+        }
+        function moAutoPrice(row) {
+            const rev = row.querySelector('.mo-rev');
+            if (rev.dataset.touched) return;
+            const price = Number(row.querySelector('.mo-recipe').selectedOptions[0].dataset.price) || 0;
+            const q = parseInt(row.querySelector('.mo-qty').value) || 0;
+            rev.value = price > 0 ? +(price * q).toFixed(2) : '';
+        }
+        function addManualOrderRow() {
+            const box = document.getElementById('mo-rows');
+            box.insertAdjacentHTML('beforeend', manualOrderRowHtml());
+            moAutoPrice(box.lastElementChild);
+        }
+        function openManualOrderModal() {
+            if (!appState.recipes.length) { showToast('ยังไม่มีสูตรน้ำหอม สร้างสูตรก่อน', 'warning'); return; }
+            document.getElementById('mo-no').value = '';
+            document.getElementById('mo-date').value = getTodayStr();
+            document.getElementById('mo-note').value = '';
+            document.getElementById('mo-deduct').checked = true;
+            document.getElementById('mo-channel').innerHTML = Object.keys(CHANNELS).map(k => `<option value="${k}">${CHANNELS[k].icon} ${CHANNELS[k].label}</option>`).join('');
+            document.getElementById('mo-rows').innerHTML = '';
+            addManualOrderRow();
+            openModal('manualorder-modal');
+        }
+        function saveManualOrder() {
+            const rows = [...document.querySelectorAll('#mo-rows .mo-row')];
+            const items = rows.map(r => ({
+                recipe: appState.recipes.find(x => x.id === r.querySelector('.mo-recipe').value),
+                qty: parseInt(r.querySelector('.mo-qty').value) || 0,
+                revenue: Math.max(0, parseFloat(r.querySelector('.mo-rev').value) || 0)
+            })).filter(i => i.recipe && i.qty > 0);
+            if (!items.length) { showToast('กรุณาเลือกสินค้าและจำนวนอย่างน้อย 1 รายการ', 'error'); return; }
+            const no = document.getElementById('mo-no').value.trim();
+            if (no) {
+                const key = no.toUpperCase();
+                if (orderRows_(appState.ledger, '0000-00-00', '9999-99-99').some(r => r.key === key)) { showToast(`เลขออเดอร์ ${no} ถูกใช้แล้ว`, 'error'); return; }
+            }
+            const orderNo = no || (items.length > 1 ? 'B-' + Date.now().toString(36).toUpperCase() : '');
+            const date = document.getElementById('mo-date').value || getTodayStr();
+            const channel = document.getElementById('mo-channel').value;
+            posNoStock = !document.getElementById('mo-deduct').checked;
+            const res = packPOSItems(items, channel, date, document.getElementById('mo-note').value.trim(), orderNo);
+            posNoStock = false;
+            if (!res.ok) { showToast(res.error, 'error'); return; }
+            closeModal('manualorder-modal');
+            posRefresh();
+            showToast(`เพิ่มออเดอร์${orderNo ? ' ' + orderNo : ''} แล้ว • ยอดขาย ${formatMoney(res.revenue)} • ต้นทุน ${formatMoney(res.totalCOGS)}`, 'success');
         }
 
         // Initialize App
