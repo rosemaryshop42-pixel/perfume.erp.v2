@@ -384,9 +384,28 @@
                     <h2 class="text-base font-semibold text-navy-900 whitespace-nowrap">บันทึกรายได้ &amp; สรุปรายได้</h2>
                     <div class="flex-1 border-t border-slate-200"></div>
                 </div>
+<div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 font-sarabun mb-4">
+<h3 class="font-bold text-slate-800">สรุปยอดแยกตามช่องทาง</h3>
+<p class="text-xs text-slate-500 mb-3">ตามช่วงเวลาที่เลือก • ยอดขายสุทธิหลังหักตีกลับ • กำไร = ยอดขาย − ต้นทุน (ยังไม่หักค่าธรรมเนียมแพลตฟอร์ม) • กดที่แถวเพื่อกรองตารางออเดอร์ด้านล่าง</p>
+<div class="overflow-x-auto"><table class="w-full text-sm whitespace-nowrap">
+<thead><tr class="text-left text-slate-500 border-b"><th class="py-2 pr-3">ช่องทาง</th><th class="pr-3 text-right">ออเดอร์</th><th class="pr-3 text-right">ขวดสุทธิ</th><th class="pr-3 text-right">ยอดขาย</th><th class="pr-3 text-right">ต้นทุน</th><th class="pr-3 text-right">กำไร</th><th class="pr-3 text-right">ตีกลับ</th><th class="text-right">สัดส่วนยอดขาย</th></tr></thead>
+<tbody id="channel-summary-body"></tbody></table></div>
+</div>
 <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 font-sarabun">
 <h3 class="font-bold text-slate-800">รายได้และกำไรต่อ 1 ออเดอร์</h3>
 <p class="text-xs text-slate-500 mb-3">กดที่แถวเพื่อดูรายละเอียด/แก้เลขออเดอร์ • กำไร = ยอดขาย − ต้นทุน (ยังไม่หักค่าธรรมเนียมแพลตฟอร์มที่ไม่ได้รวมในต้นทุนคงที่) แสดง 100 ออเดอร์ล่าสุด</p>
+<div class="flex flex-wrap items-center gap-2 mb-3">
+<select id="order-channel-filter" onchange="renderOrderProfit()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none">
+<option value="ALL">ทุกช่องทาง</option>
+                                <option value="SHOPEE">Shopee</option>
+                                <option value="LAZADA">Lazada</option>
+                                <option value="TIKTOK">TikTok</option>
+                                <option value="LINE">LINE</option>
+                                <option value="GENERAL">หน้าร้าน/อื่นๆ</option>
+</select>
+<input type="search" id="order-search" oninput="renderOrderProfit()" placeholder="ค้นหาเลขออเดอร์ / สินค้า..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs outline-none w-48">
+<span id="order-filter-summary" class="text-xs text-slate-500 ml-auto"></span>
+</div>
 <div class="overflow-x-auto max-h-96"><table class="w-full text-sm whitespace-nowrap">
 <thead><tr class="text-left text-slate-500 border-b"><th class="py-2 pr-3">วันที่</th><th class="pr-3">ออเดอร์</th><th class="pr-3">ช่องทาง</th><th class="pr-3">สินค้า</th><th class="pr-3 text-right">ยอดขาย</th><th class="pr-3 text-right">ต้นทุน</th><th class="text-right">กำไร</th></tr></thead>
 <tbody id="order-profit-body"></tbody></table></div>
@@ -562,6 +581,14 @@
                                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
                                 <input type="text" id="ledger-search" oninput="renderFinanceLedger()" placeholder="ค้นหาเลขบิล / รายการ..." class="rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-3 py-1.5 text-xs text-slate-700 outline-none focus:border-amber-500 focus:bg-white w-44 sm:w-52">
                             </div>
+                            <select id="ledger-channel-filter" onchange="renderFinanceLedger()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-amber-500">
+                                <option value="ALL">ทุกช่องทาง</option>
+                                <option value="SHOPEE">Shopee</option>
+                                <option value="LAZADA">Lazada</option>
+                                <option value="TIKTOK">TikTok</option>
+                                <option value="LINE">LINE</option>
+                                <option value="GENERAL">หน้าร้าน/อื่นๆ</option>
+                            </select>
                             <select id="ledger-filter" onchange="renderFinanceLedger()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-amber-500">
                                 <option value="ALL">แสดงทุกประเภท</option>
                                 <option value="REVENUE">เฉพาะรายได้</option>
@@ -6789,12 +6816,14 @@ function handlePOSSubmit(e) {
         function renderFinanceLedger() {
             const tbody = document.getElementById('finance-ledger-body');
             const filter = document.getElementById('ledger-filter').value;
+            const chFilter = (document.getElementById('ledger-channel-filter') || {}).value || 'ALL';
             const search = (document.getElementById('ledger-search') ? document.getElementById('ledger-search').value : '').trim().toLowerCase();
 
             const _lr = getPeriodRange();
             const filtered = appState.ledger.filter(tx => {
                 if (!inRange(tx, _lr)) return false;
                 if (filter !== 'ALL' && tx.type !== filter) return false;
+                if (chFilter !== 'ALL' && tx.channel !== chFilter) return false;
                 if (!search) return true;
                 const hay = [tx.id, tx.billNo, tx.title, tx.details, tx.note, tx.date].join(' ').toLowerCase();
                 return hay.includes(search);
@@ -7062,10 +7091,46 @@ ${withCost ? `<div class="box">ต้นทุนรวม ${m(totC)} • กำ
             showToast('บันทึกออเดอร์แล้ว', 'success');
         }
 
-        function renderOrderProfit() {
+        function setOrderChannelFilter(ch) {
+    const sel = document.getElementById('order-channel-filter');
+    if (sel) { sel.value = (sel.value === ch) ? 'ALL' : ch; renderOrderProfit(); }
+}
+function renderChannelSummary(orders) {
+    const body = document.getElementById('channel-summary-body');
+    if (!body) return;
+    const agg = {};
+    Object.keys(CHANNELS).forEach(k => { agg[k] = { n: 0, rev: 0, cost: 0, ret: 0, bottles: 0 }; });
+    orders.forEach(o => {
+        const a = agg[o.channel] || (agg[o.channel] = { n: 0, rev: 0, cost: 0, ret: 0, bottles: 0 });
+        a.n++; a.rev += o.rev; a.cost += o.cost;
+        if (o.returned) a.ret++;
+        (o.sales || []).forEach(t => { a.bottles += (t.stockPayload && Number(t.stockPayload.qty)) || 0; });
+        (o.rets || []).forEach(t => { a.bottles -= (t.stockPayload && Number(t.stockPayload.qty)) || 0; });
+    });
+    const keys = Object.keys(agg);
+    const tot = keys.reduce((t, k) => ({ n: t.n + agg[k].n, rev: t.rev + agg[k].rev, cost: t.cost + agg[k].cost, ret: t.ret + agg[k].ret, bottles: t.bottles + agg[k].bottles }), { n: 0, rev: 0, cost: 0, ret: 0, bottles: 0 });
+    const active = (document.getElementById('order-channel-filter') || {}).value;
+    const line = (k, a) => {
+        const p = a.rev - a.cost, share = tot.rev > 0 ? (a.rev / tot.rev * 100) : 0;
+        return `<tr class="border-b border-slate-100 cursor-pointer hover:bg-indigo-50/60 ${active === k ? 'bg-indigo-50' : ''}" onclick="setOrderChannelFilter('${k}')"><td class="py-2 pr-3">${getChannelBadge(k)}</td><td class="pr-3 text-right">${a.n}</td><td class="pr-3 text-right">${Math.max(0, a.bottles)}</td><td class="pr-3 text-right">${formatMoney(a.rev)}</td><td class="pr-3 text-right">${formatMoney(a.cost)}</td><td class="pr-3 text-right font-bold ${p < 0 ? 'text-rose-600' : 'text-emerald-600'}">${a.n ? formatSignedMoney(p) : '-'}</td><td class="pr-3 text-right ${a.ret ? 'text-rose-600' : 'text-slate-400'}">${a.ret}</td><td class="text-right"><span class="inline-block align-middle h-1.5 rounded bg-indigo-400 mr-1" style="width:${Math.round(share * 0.6)}px"></span>${share.toFixed(1)}%</td></tr>`;
+    };
+    const tp = tot.rev - tot.cost;
+    body.innerHTML = keys.filter(k => agg[k].n > 0 || CHANNELS[k]).map(k => line(k, agg[k])).join('')
+        + `<tr class="font-bold bg-slate-50"><td class="py-2 pr-3">รวมทุกช่องทาง</td><td class="pr-3 text-right">${tot.n}</td><td class="pr-3 text-right">${Math.max(0, tot.bottles)}</td><td class="pr-3 text-right">${formatMoney(tot.rev)}</td><td class="pr-3 text-right">${formatMoney(tot.cost)}</td><td class="pr-3 text-right ${tp < 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatSignedMoney(tp)}</td><td class="pr-3 text-right">${tot.ret}</td><td class="text-right">100%</td></tr>`;
+}
+function renderOrderProfit() {
 const safe = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const _or = getPeriodRange();
-const rows = orderRows_(appState.ledger, _or.from, _or.to).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 100);
+renderChannelSummary(orderRows_(appState.ledger, _or.from, _or.to));
+const _och = (document.getElementById('order-channel-filter') || {}).value || 'ALL';
+const _oq = ((document.getElementById('order-search') || {}).value || '').trim().toLowerCase();
+const _all = orderRows_(appState.ledger, _or.from, _or.to).filter(r => (_och === 'ALL' || r.channel === _och) && (!_oq || (r.key + ' ' + r.items.join(' ')).toLowerCase().includes(_oq))).sort((a, b) => b.date.localeCompare(a.date));
+const rows = _all.slice(0, 100);
+const _sum = document.getElementById('order-filter-summary');
+if (_sum) {
+    const rv = _all.reduce((t, r) => t + r.rev, 0), cs = _all.reduce((t, r) => t + r.cost, 0);
+    _sum.textContent = `${_all.length} ออเดอร์ • ยอดขาย ${formatMoney(rv)} • กำไร ${formatSignedMoney(rv - cs)}${_all.length > 100 ? ' (แสดง 100 รายการแรก)' : ''}`;
+}
 document.getElementById('order-profit-body').innerHTML = rows.map(r => {
 const none = !r.rev && !r.returned, p = r.rev - r.cost;
 return `<tr class="border-b border-slate-100 cursor-pointer hover:bg-indigo-50/60" title="กดเพื่อดู/แก้ไขออเดอร์" onclick="openOrderModal('${safe(r.key).replace(/'/g, '')}')"><td class="py-2 pr-3">${safe(r.date)}</td><td class="pr-3 text-indigo-700 font-semibold underline decoration-dotted">#${safe(r.key)}${r.returned ? ' (ตีกลับ)' : ''} ✏️ <button type="button" title="พิมพ์ใบออเดอร์" onclick="event.stopPropagation();printOrder('${safe(r.key).replace(/'/g, '')}', false)" class="ml-1 no-underline">🖨️</button> <button type="button" title="ลบออเดอร์" onclick="event.stopPropagation();deleteOrder('${safe(r.key).replace(/'/g, '')}')" class="ml-1 no-underline">🗑️</button></td><td class="pr-3">${getChannelBadge(r.channel)}</td><td class="pr-3">${safe(r.items.join(', '))}</td><td class="pr-3 text-right">${none ? '-' : formatMoney(r.rev)}</td><td class="pr-3 text-right">${formatMoney(r.cost)}</td><td class="text-right font-bold ${p < 0 ? 'text-rose-600' : 'text-emerald-600'}">${none ? 'ยังไม่มียอดขาย' : formatSignedMoney(p)}</td></tr>`;
