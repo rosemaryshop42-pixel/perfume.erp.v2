@@ -1464,6 +1464,7 @@
                             <li>ไปที่ <b>Project Settings</b> ตั้ง Time zone เป็น <b>Asia/Bangkok</b> เพื่อให้วันที่ในบิลจาก LINE ถูกต้อง</li>
                             <li>แทนที่ <code class="bg-white px-1 rounded">YOUR_LINE_CHANNEL_ACCESS_TOKEN</code> ในโค้ดด้วย token จาก LINE Developers แล้ววาง Web app URL (<code class="bg-white px-1 rounded">/exec</code>) เป็น Webhook URL ที่ LINE</li>
                             <li>กด <b>ส่งขึ้น Sheets</b> หนึ่งครั้งเพื่อให้ Sheets มีสูตรและสต็อกก่อนใช้ LINE จากนั้นเปิด "ซิงก์อัตโนมัติ" เว็บจะดึงรายการจาก LINE มารวมทุก 1 นาที</li>
+                            <li>ใน Google Sheets จะมีแท็บ <b>เงินในบัญชี</b> (อยู่หน้าแรก) แสดงยอดคงเหลือแต่ละบัญชี ยอดรวม และรายการเงินเข้า-ออกล่าสุด อัปเดตอัตโนมัติทั้งจากเว็บและ LINE</li>
                             <li class="text-rose-700"><b>หมายเหตุ:</b> ถ้าเคยติดตั้งเวอร์ชันเก่า ให้วางโค้ดใหม่ทับ แล้ว Deploy &gt; Manage deployments &gt; Edit &gt; New version</li>
                         </ol>
                     </div>
@@ -1589,6 +1590,7 @@ function ensureSheets_(ss) {
       else if (name === 'BankTx') sh.appendRow(BANK_TX_HEADER_);
     }
   });
+  if (!ss.getSheetByName(ACCT_SHEET_)) refreshAccountSheet_(ss);
 }
 
 function txToRow_(t) {
@@ -1604,6 +1606,55 @@ function txToRow_(t) {
 
 function bankTxToRow_(t) {
   return [t.id, t.date, t.ts || 0, t.accountId, t.dir, t.amount || 0, t.category || '', t.note || '', t.transferId || '', t.linkedLedgerId || '', t.source || ''];
+}
+
+var ACCT_SHEET_ = 'เงินในบัญชี';
+
+// หน้า "เงินในบัญชี" ใน Google Sheets: ยอดคงเหลือแต่ละบัญชี (สูตร อัปเดตเองทันทีเมื่อ BankTx เปลี่ยน
+// ไม่ว่าจะมาจากเว็บหรือ LINE) + รายการเงินเข้า-ออกล่าสุด 30 รายการ
+function refreshAccountSheet_(ss) {
+  var sh = ss.getSheetByName(ACCT_SHEET_) || ss.insertSheet(ACCT_SHEET_, 0);
+  sh.clear();
+  sh.setTabColor('#f59e0b');
+  var accts = Math.max(ss.getSheetByName('BankAccounts').getLastRow() - 1, 0);
+  sh.getRange('A1').setValue('💰 เงินในบัญชี').setFontSize(16).setFontWeight('bold');
+  sh.getRange('A2').setFormula('="อัปเดตล่าสุด: "&amp;TEXT(NOW(),"dd/MM/yyyy HH:mm")').setFontColor('#6b7280');
+
+  sh.getRange(4, 1, 1, 6).setValues([['บัญชี', 'ประเภท', 'ยอดเริ่มต้น', 'เงินเข้า', 'เงินออก', 'ยอดคงเหลือ']])
+    .setFontWeight('bold').setBackground('#1e293b').setFontColor('#ffffff');
+  var first = 5, last = first + accts - 1;
+  for (var i = 0; i !== accts; i++) {
+    var r = first + i, src = 2 + i;
+    sh.getRange(r, 1, 1, 6).setFormulas([[
+      '=BankAccounts!B' + src,
+      '=IF(BankAccounts!C' + src + '="CASH","เงินสด",IF(BankAccounts!C' + src + '="EWALLET","อีวอลเล็ต","ธนาคาร"))',
+      '=BankAccounts!D' + src,
+      '=SUMIFS(BankTx!$F$2:$F,BankTx!$D$2:$D,BankAccounts!A' + src + ',BankTx!$E$2:$E,"IN")',
+      '=SUMIFS(BankTx!$F$2:$F,BankTx!$D$2:$D,BankAccounts!A' + src + ',BankTx!$E$2:$E,"OUT")',
+      '=C' + r + '+D' + r + '-E' + r
+    ]]);
+  }
+  var t;
+  if (accts &gt; 0) {
+    var tot = last + 1;
+    sh.getRange(tot, 1).setValue('รวมทุกบัญชี');
+    sh.getRange(tot, 3, 1, 4).setFormulas([['=SUM(C' + first + ':C' + last + ')', '=SUM(D' + first + ':D' + last + ')', '=SUM(E' + first + ':E' + last + ')', '=SUM(F' + first + ':F' + last + ')']]);
+    sh.getRange(tot, 1, 1, 6).setFontWeight('bold').setBackground('#fef3c7');
+    sh.getRange(first, 3, accts + 1, 4).setNumberFormat('#,##0.00;[Red]-#,##0.00');
+    t = tot + 2;
+  } else {
+    sh.getRange(first, 1).setValue('ยังไม่มีบัญชี — กด "ส่งขึ้น Sheets" จากเว็บ 1 ครั้ง');
+    t = first + 2;
+  }
+
+  sh.getRange(t, 1).setValue('รายการเงินเข้า-ออกล่าสุด 30 รายการ').setFontWeight('bold').setFontSize(12);
+  sh.getRange(t + 1, 1, 1, 6).setValues([['วันที่', 'บัญชี', 'หมวด', 'หมายเหตุ', 'เข้า/ออก', 'จำนวน']])
+    .setFontWeight('bold').setBackground('#1e293b').setFontColor('#ffffff');
+  sh.getRange(t + 2, 1).setFormula('=IFERROR(QUERY({BankTx!A2:K,ARRAYFORMULA(IFERROR(VLOOKUP(BankTx!D2:D,BankAccounts!A:B,2,FALSE),BankTx!D2:D))},"select Col2,Col12,Col7,Col8,Col5,Col6 where Col1 is not null order by Col3 desc limit 30",0),"ยังไม่มีรายการ")');
+  sh.getRange(t + 2, 6, 30, 1).setNumberFormat('#,##0.00');
+  sh.setColumnWidths(1, 6, 130);
+  sh.setColumnWidth(4, 220);
+  sh.setFrozenRows(0);
 }
 
 function invToRow_(cat, item) {
@@ -1647,6 +1698,7 @@ function writeAllState_(ss, state) {
     btSh.clearContents();
     btSh.appendRow(BANK_TX_HEADER_);
     (state.bankTx || []).forEach(function (t) { btSh.appendRow(bankTxToRow_(t)); });
+    refreshAccountSheet_(ss);
   }
 }
 
